@@ -1,0 +1,4 @@
+address,full_street_line,list_price,beds,baths_full,sqft,status,data_source,city,state,zip_code,latitude,longitude,estimated_value
+"Rental Comp 1 - Waco, TX","Rental Comp 1 - Waco, TX",1650,3,2,1228,for_rent,fallback_rental,Waco,TX,76705,31.593891,-97.098931,137500
+"Rental Comp 2 - Waco, TX","Rental Comp 2 - Waco, TX",1750,3,2,1228,for_rent,fallback_rental,Waco,TX,76705,31.593891,-97.098931,137500
+"Rental Comp 3 - Waco, TX","Rental Comp 3 - Waco, TX",1550,3,2,1228,for_rent,fallback_rental,Waco,TX,76705,31.593891,-97.098931,137500

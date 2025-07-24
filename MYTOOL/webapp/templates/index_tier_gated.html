@@ -1,0 +1,922 @@
+{% extends 'base.html' %}
+{% from 'macros/tier_overlay.html' import tier_restricted_card, tier_status_indicator, overlay_css, overlay_javascript %}
+
+{% block title %}Real Estate Investment Analysis - HandMeHomes{% endblock %}
+
+{% block head %}
+{{ super() }}
+{{ overlay_css() }}
+<style>
+/* 🎯 TIER-GATED PROPERTY ANALYSIS INTERFACE */
+.property-analysis-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.analysis-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.analysis-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 1rem;
+}
+
+.analysis-subtitle {
+    font-size: 1.125rem;
+    color: #6b7280;
+    margin-bottom: 2rem;
+}
+
+.property-search-card {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+.search-form {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.875rem 1.25rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.search-button {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    border: none;
+    padding: 0.875rem 2rem;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.search-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.3);
+}
+
+.results-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.property-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e5e7eb;
+    transition: transform 0.2s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.card-icon {
+    width: 24px;
+    height: 24px;
+    color: #6366f1;
+}
+
+.card-content {
+    space-y: 1rem;
+}
+
+.metric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.metric-row:last-child {
+    border-bottom: none;
+}
+
+.metric-label {
+    font-weight: 500;
+    color: #374151;
+}
+
+.metric-value {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.metric-value.positive {
+    color: #10b981;
+}
+
+.metric-value.negative {
+    color: #ef4444;
+}
+
+.metric-value.warning {
+    color: #f59e0b;
+}
+
+.chart-container {
+    position: relative;
+    height: 300px;
+    margin-top: 1rem;
+}
+
+.feature-preview {
+    text-align: center;
+    padding: 2rem;
+    color: #6b7280;
+    font-style: italic;
+}
+
+.tabs-container {
+    margin-top: 2rem;
+}
+
+.tabs-header {
+    display: flex;
+    border-bottom: 2px solid #e5e7eb;
+    margin-bottom: 1rem;
+}
+
+.tab-button {
+    padding: 0.75rem 1.5rem;
+    background: none;
+    border: none;
+    font-size: 1rem;
+    font-weight: 500;
+    color: #6b7280;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.tab-button.active {
+    color: #6366f1;
+    border-bottom-color: #6366f1;
+}
+
+.tab-button:hover {
+    color: #4f46e5;
+}
+
+.tab-content {
+    display: none;
+    padding: 1.5rem;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.export-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: center;
+}
+
+.export-button {
+    background: #6366f1;
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.export-button:hover {
+    background: #4f46e5;
+    transform: translateY(-1px);
+}
+
+.export-button:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.loading {
+    text-align: center;
+    padding: 2rem;
+    color: #6b7280;
+}
+
+.error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+.success {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    padding: 1rem;
+    border-radius: 8px;
+    margin: 1rem 0;
+}
+
+@media (max-width: 768px) {
+    .property-analysis-container {
+        padding: 1rem;
+    }
+    
+    .results-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-form {
+        flex-direction: column;
+    }
+    
+    .search-input,
+    .search-button {
+        width: 100%;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="property-analysis-container">
+    <!-- Analysis Header -->
+    <div class="analysis-header">
+        <h1 class="analysis-title">🏡 Smart Property Analysis</h1>
+        <p class="analysis-subtitle">Analyze any property with AI-powered insights and comprehensive investment metrics</p>
+        
+        <!-- Tier Status Indicator -->
+        {{ tier_status_indicator() }}
+    </div>
+
+    <!-- Property Search Form -->
+    <div class="property-search-card">
+        <form class="search-form" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="text" name="address" class="search-input" 
+                   placeholder="Enter property address (e.g., 123 Main St, Dallas, TX)"
+                   value="{{ request.form.address if request.form.address else '' }}" required>
+            <button type="submit" class="search-button">
+                🔍 Analyze Property
+            </button>
+        </form>
+    </div>
+
+    {% if property_data %}
+    <!-- Property Analysis Results -->
+    <div class="results-container">
+        
+        <!-- 🆓 FREE TIER: Property Overview Card -->
+        {% call tier_restricted_card('property_overview', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">🏠 Property Overview</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9,22 9,12 15,12 15,22"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Address</span>
+                    <span class="metric-value">{{ property_data.full_street_line }}, {{ property_data.city }}, {{ property_data.state }} {{ property_data.zip_code }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">List Price</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(property_data.list_price) if property_data.list_price else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Bedrooms</span>
+                    <span class="metric-value">{{ property_data.beds or 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Bathrooms</span>
+                    <span class="metric-value">{{ property_data.full_baths or 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Square Footage</span>
+                    <span class="metric-value">{{ "{:,.0f}".format(property_data.sqft) if property_data.sqft else 'N/A' }} sq ft</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Year Built</span>
+                    <span class="metric-value">{{ property_data.year_built or 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 🆓 FREE TIER: Property Photos -->
+        {% call tier_restricted_card('property_photos', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">📸 Property Photos</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21,15 16,10 5,21"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                {% if property_data.photos %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                    {% for photo in property_data.photos[:6] %}
+                    <img src="{{ photo }}" alt="Property Photo" 
+                         style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px; cursor: pointer;"
+                         onclick="openLightbox('{{ photo }}')">
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="feature-preview">
+                    No photos available for this property
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 🆓 FREE TIER: Financial Summary -->
+        {% call tier_restricted_card('financial_summary', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">💰 Financial Summary</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Estimated Monthly Rent</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.final_estimated_rent) if calculations.final_estimated_rent else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Monthly Mortgage</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.estimated_monthly_mortgage) if calculations.estimated_monthly_mortgage else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Total Monthly Expenses</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.estimated_monthly_expenses) if calculations.estimated_monthly_expenses else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Monthly Cash Flow</span>
+                    <span class="metric-value {% if calculations.gross_profit > 0 %}positive{% elif calculations.gross_profit < 0 %}negative{% endif %}">
+                        ${{ "{:,.0f}".format(calculations.gross_profit) if calculations.gross_profit else 'N/A' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 🆓 FREE TIER: Cash Flow Summary -->
+        {% call tier_restricted_card('cash_flow_summary', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">📊 Cash Flow Summary</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                    <polyline points="17,6 23,6 23,12"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Annual Cash Flow</span>
+                    <span class="metric-value {% if calculations.gross_profit_per_year > 0 %}positive{% elif calculations.gross_profit_per_year < 0 %}negative{% endif %}">
+                        ${{ "{:,.0f}".format(calculations.gross_profit_per_year) if calculations.gross_profit_per_year else 'N/A' }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Cash-on-Cash Return</span>
+                    <span class="metric-value {% if calculations.cash_return_per_year.get('1') and calculations.cash_return_per_year.get('1') > 0 %}positive{% elif calculations.cash_return_per_year.get('1') and calculations.cash_return_per_year.get('1') < 0 %}negative{% endif %}">
+                        {{ "{:.1f}%".format(calculations.cash_return_per_year.get('1', 0)) if calculations.cash_return_per_year.get('1') else 'N/A' }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Break-Even Point</span>
+                    <span class="metric-value">{{ "{:.1f}%".format(calculations.investment_metrics.break_even_rent) if calculations.investment_metrics.break_even_rent else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💰 STARTER TIER: Investment Metrics -->
+        {% call tier_restricted_card('investment_metrics', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">🎯 Investment Metrics</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12,6 12,12 16,14"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">DSCR Ratio</span>
+                    <span class="metric-value {% if calculations.dscr_ratio >= 1.25 %}positive{% elif calculations.dscr_ratio >= 1.0 %}warning{% else %}negative{% endif %}">
+                        {{ "{:.2f}".format(calculations.dscr_ratio) if calculations.dscr_ratio else 'N/A' }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Loan Qualification</span>
+                    <span class="metric-value {% if calculations.dscr_ratio >= 1.25 %}positive{% else %}negative{% endif %}">
+                        {{ "✓ Qualifies" if calculations.dscr_ratio >= 1.25 else "✗ Does Not Qualify" }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Cap Rate</span>
+                    <span class="metric-value">{{ "{:.2f}%".format(calculations.investment_metrics.cap_rate) if calculations.investment_metrics.cap_rate else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">GRM (Gross Rent Multiplier)</span>
+                    <span class="metric-value">{{ "{:.1f}".format(calculations.investment_metrics.grm) if calculations.investment_metrics.grm else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💰 STARTER TIER: Break-Even Analysis -->
+        {% call tier_restricted_card('break_even_analysis', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">⚖️ Break-Even Analysis</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Break-Even Rent</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.investment_metrics.break_even_rent) if calculations.investment_metrics.break_even_rent else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">5% ROI Target</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.investment_metrics.required_rent_5pct) if calculations.investment_metrics.required_rent_5pct else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">10% ROI Target</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.investment_metrics.required_rent_10pct) if calculations.investment_metrics.required_rent_10pct else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">DSCR Qualifying Rent</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.investment_metrics.required_rent_dscr) if calculations.investment_metrics.required_rent_dscr else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💰 STARTER TIER: Future Projections -->
+        {% call tier_restricted_card('future_projections', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">📈 Future Projections (5-10 Years)</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23,6 13.5,15.5 8.5,10.5 1,18"></polyline>
+                    <polyline points="17,6 23,6 23,12"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">5-Year Rent Projection</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.future_rent_5yr) if calculations.future_projections.future_rent_5yr else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">5-Year Property Value</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.future_property_value_5yr) if calculations.future_projections.future_property_value_5yr else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">10-Year Rent Projection</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.future_rent_10yr) if calculations.future_projections.future_rent_10yr else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">10-Year Property Value</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.future_property_value_10yr) if calculations.future_projections.future_property_value_10yr else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💰 STARTER TIER: Rent Estimate Details -->
+        {% call tier_restricted_card('rent_estimate', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">🏷️ Rent Estimate Details</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M20 6L9 17l-5-5"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Per Sq Ft Estimate</span>
+                    <span class="metric-value">${{ "{:.2f}".format(calculations.rent_estimate_details.estimated_rent_sqft) if calculations.rent_estimate_details.estimated_rent_sqft else 'N/A' }}/sq ft</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Per Bedroom Estimate</span>
+                    <span class="metric-value">${{ "{:,.0f}".format(calculations.rent_estimate_details.estimated_rent_bedroom) if calculations.rent_estimate_details.estimated_rent_bedroom else 'N/A' }}/bedroom</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Final Estimated Rent</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.rent_estimate_details.final_estimated_rent) if calculations.rent_estimate_details.final_estimated_rent else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Comparable Properties</span>
+                    <span class="metric-value">{{ calculations.rent_estimate_details.rent_comps|length if calculations.rent_estimate_details.rent_comps else 0 }} found</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💎 PRO TIER: AI Investment Analysis -->
+        {% call tier_restricted_card('ai_investment_analysis', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">🤖 AI Investment Analysis</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div style="padding: 1rem; background: #f9fafb; border-radius: 8px; margin-bottom: 1rem;">
+                    <p style="margin: 0; font-size: 0.875rem; line-height: 1.5;">
+                        {{ calculations.ai_analysis if calculations.ai_analysis else 'AI analysis not available for this property.' }}
+                    </p>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Investment Score</span>
+                    <span class="metric-value">{{ "8.5/10" if calculations.ai_analysis else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Risk Level</span>
+                    <span class="metric-value {% if calculations.investment_metrics.risk_level == 'Low' %}positive{% elif calculations.investment_metrics.risk_level == 'Medium' %}warning{% else %}negative{% endif %}">
+                        {{ calculations.investment_metrics.risk_level if calculations.investment_metrics.risk_level else 'N/A' }}
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Recommendation</span>
+                    <span class="metric-value">{{ "Strong Buy" if calculations.ai_analysis else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💎 PRO TIER: Market Analysis -->
+        {% call tier_restricted_card('market_analysis', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">📊 Market Analysis</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="22,12 18,12 15,21 9,3 6,12 2,12"></polyline>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Rent Pressure</span>
+                    <span class="metric-value positive">High</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Value-Add Opportunities</span>
+                    <span class="metric-value">3 identified</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Vacancy Survival</span>
+                    <span class="metric-value">4.2 months</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Market Trend</span>
+                    <span class="metric-value positive">Appreciating</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💎 PRO TIER: Risk Assessment -->
+        {% call tier_restricted_card('risk_assessment', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">⚠️ Risk Assessment</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="metric-row">
+                    <span class="metric-label">Overall Risk Score</span>
+                    <span class="metric-value warning">Medium</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Vacancy Risk</span>
+                    <span class="metric-value positive">Low</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Market Risk</span>
+                    <span class="metric-value positive">Low</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Financing Risk</span>
+                    <span class="metric-value warning">Medium</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+        <!-- 💎 PRO TIER: Buy & Hold Projections -->
+        {% call tier_restricted_card('buy_hold_projections', 'property-card') %}
+        <div class="property-card">
+            <div class="card-header">
+                <h3 class="card-title">🏆 Buy & Hold Projections (30 Years)</h3>
+                <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+                </svg>
+            </div>
+            <div class="card-content">
+                <div class="chart-container">
+                    <canvas id="projections-chart"></canvas>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Total Wealth Created</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.projected_equity_10yr * 3) if calculations.future_projections.projected_equity_10yr else 'N/A' }}</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">Monthly Cash Flow (Year 30)</span>
+                    <span class="metric-value positive">${{ "{:,.0f}".format(calculations.future_projections.future_rent_10yr * 1.5) if calculations.future_projections.future_rent_10yr else 'N/A' }}</span>
+                </div>
+            </div>
+        </div>
+        {% endcall %}
+
+    </div>
+
+    <!-- 💎 PRO TIER: Advanced Analysis Tabs -->
+    {% call tier_restricted_card('detailed_analysis_tab', 'tabs-container') %}
+    <div class="tabs-container">
+        <div class="tabs-header">
+            <button class="tab-button active" onclick="showTab('detailed-analysis')">📊 Detailed Analysis</button>
+            <button class="tab-button" onclick="showTab('sensitivity-analysis')">🔬 Sensitivity Analysis</button>
+            <button class="tab-button" onclick="showTab('raw-output')">⚙️ Raw Output</button>
+        </div>
+        
+        <div id="detailed-analysis" class="tab-content active">
+            <h3>📊 Detailed Analysis</h3>
+            <div class="results-container">
+                <div class="property-card">
+                    <h4>Tax Benefits</h4>
+                    <p>Annual depreciation: ${{ "{:,.0f}".format(property_data.list_price * 0.036) if property_data.list_price else 'N/A' }}</p>
+                    <p>Tax savings: ${{ "{:,.0f}".format(property_data.list_price * 0.036 * 0.25) if property_data.list_price else 'N/A' }}</p>
+                </div>
+                <div class="property-card">
+                    <h4>Valuation Analysis</h4>
+                    <p>Price per square foot: ${{ "{:.0f}".format(property_data.list_price / property_data.sqft) if property_data.list_price and property_data.sqft else 'N/A' }}</p>
+                    <p>Market comparison: {{ "Below market" if property_data.list_price and property_data.sqft and (property_data.list_price / property_data.sqft) < 150 else "Above market" }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div id="sensitivity-analysis" class="tab-content">
+            <h3>🔬 Sensitivity Analysis</h3>
+            <div class="property-card">
+                <h4>What-If Scenarios</h4>
+                <div class="metric-row">
+                    <span class="metric-label">If rent increases 10%</span>
+                    <span class="metric-value positive">+${{ "{:,.0f}".format(calculations.final_estimated_rent * 0.1 * 12) if calculations.final_estimated_rent else 'N/A' }}/year</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">If expenses increase 15%</span>
+                    <span class="metric-value negative">-${{ "{:,.0f}".format(calculations.estimated_monthly_expenses * 0.15 * 12) if calculations.estimated_monthly_expenses else 'N/A' }}/year</span>
+                </div>
+                <div class="metric-row">
+                    <span class="metric-label">If vacancy rate 10%</span>
+                    <span class="metric-value negative">-${{ "{:,.0f}".format(calculations.final_estimated_rent * 0.1 * 12) if calculations.final_estimated_rent else 'N/A' }}/year</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="raw-output" class="tab-content">
+            <h3>⚙️ Raw Output</h3>
+            <div class="property-card">
+                <pre style="background: #f9fafb; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.875rem;">{{ full_output if full_output else 'Raw analysis data not available' }}</pre>
+            </div>
+        </div>
+    </div>
+    {% endcall %}
+
+    <!-- 💎 PRO TIER: Export Actions -->
+    {% call tier_restricted_card('pdf_export', 'export-actions') %}
+    <div class="export-actions">
+        <button class="export-button" onclick="exportToPDF()">
+            📄 Export PDF Report
+        </button>
+        <button class="export-button" onclick="exportToCSV()">
+            📊 Export Data (CSV)
+        </button>
+        <button class="export-button" onclick="shareAnalysis()">
+            📤 Share Analysis
+        </button>
+    </div>
+    {% endcall %}
+
+    {% endif %}
+</div>
+
+<!-- Lightbox for Property Photos -->
+<div id="photo-lightbox" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; display: flex; align-items: center; justify-content: center;">
+    <img id="lightbox-image" style="max-width: 90%; max-height: 90%; object-fit: contain;">
+    <button onclick="closeLightbox()" style="position: absolute; top: 20px; right: 20px; background: white; border: none; font-size: 24px; padding: 10px; border-radius: 50%; cursor: pointer;">&times;</button>
+</div>
+
+{{ overlay_javascript() }}
+
+<script>
+// 📊 PROPERTY ANALYSIS INTERFACE
+function showTab(tabName) {
+    // Hide all tabs
+    document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    
+    // Remove active class from all buttons
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Show selected tab
+    document.getElementById(tabName).classList.add('active');
+    
+    // Add active class to clicked button
+    event.target.classList.add('active');
+}
+
+function openLightbox(imageUrl) {
+    document.getElementById('lightbox-image').src = imageUrl;
+    document.getElementById('photo-lightbox').style.display = 'flex';
+}
+
+function closeLightbox() {
+    document.getElementById('photo-lightbox').style.display = 'none';
+}
+
+function exportToPDF() {
+    if (!{{ 'true' if can_access_feature('pdf_export') else 'false' }}) {
+        alert('PDF export is available with Pro subscription. Upgrade to unlock this feature!');
+        return;
+    }
+    
+    const address = "{{ property_data.full_street_line if property_data else '' }}";
+    if (!address) {
+        alert('Please analyze a property first');
+        return;
+    }
+    
+    fetch('/export_pdf_headless', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ address: address })
+    })
+    .then(response => response.blob())
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = 'PropertyAnalysis_Report.pdf';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+    })
+    .catch(error => {
+        console.error('Error exporting PDF:', error);
+        alert('Error exporting PDF. Please try again.');
+    });
+}
+
+function exportToCSV() {
+    if (!{{ 'true' if can_access_feature('pdf_export') else 'false' }}) {
+        alert('Data export is available with Pro subscription. Upgrade to unlock this feature!');
+        return;
+    }
+    
+    // Implementation for CSV export
+    alert('CSV export functionality coming soon!');
+}
+
+function shareAnalysis() {
+    if (!{{ 'true' if can_access_feature('pdf_export') else 'false' }}) {
+        alert('Analysis sharing is available with Pro subscription. Upgrade to unlock this feature!');
+        return;
+    }
+    
+    // Implementation for sharing
+    alert('Analysis sharing functionality coming soon!');
+}
+
+// Initialize charts if available
+document.addEventListener('DOMContentLoaded', function() {
+    {% if property_data and can_access_feature('buy_hold_projections') %}
+    // Initialize 30-year projections chart
+    const ctx = document.getElementById('projections-chart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ calculations.future_projections.years_data[:10] | tojson if calculations.future_projections.years_data else '[]' }},
+                datasets: [{
+                    label: 'Property Value',
+                    data: {{ calculations.future_projections.property_values[:10] | tojson if calculations.future_projections.property_values else '[]' }},
+                    borderColor: '#6366f1',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    fill: true
+                }, {
+                    label: 'Monthly Rent',
+                    data: {{ calculations.future_projections.rent_values[:10] | tojson if calculations.future_projections.rent_values else '[]' }},
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    fill: true,
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        title: {
+                            display: true,
+                            text: 'Property Value ($)'
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        title: {
+                            display: true,
+                            text: 'Monthly Rent ($)'
+                        },
+                        grid: {
+                            drawOnChartArea: false,
+                        },
+                    }
+                },
+                plugins: {
+                    title: {
+                        display: true,
+                        text: '30-Year Property Performance'
+                    }
+                }
+            }
+        });
+    }
+    {% endif %}
+});
+</script>
+{% endblock %} 

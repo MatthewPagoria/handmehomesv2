@@ -1,0 +1,206 @@
+{
+  "status": {
+    "version": "1.0.0",
+    "code": 0,
+    "msg": "SuccessWithResult",
+    "total": 1,
+    "page": 1,
+    "pagesize": 10,
+    "responseDateTime": "2025-07-24T02:33:38.205Z",
+    "transactionID": "b999053abb3d8877250e8ff90a1f073e",
+    "attomId": 3846054
+  },
+  "echoed_fields": {
+    "jobID": "",
+    "loanNumber": "",
+    "preparedBy": "",
+    "resellerID": "",
+    "preparedFor": ""
+  },
+  "property": [
+    {
+      "identifier": {
+        "Id": 3846054,
+        "fips": "48309",
+        "apn": "280220000154000",
+        "attomId": 3846054
+      },
+      "lot": {
+        "depth": 198.0,
+        "frontage": 50.0,
+        "lotNum": "7",
+        "lotSize1": 0.2272957,
+        "lotSize2": 9901.0,
+        "zoningType": "Residential",
+        "siteZoningIdent": "R2",
+        "poolType": "NO POOL"
+      },
+      "area": {
+        "blockNum": "11",
+        "locType": "VIEW - NONE",
+        "countrySecSubd": "McLennan",
+        "countyUse1": "A1   ",
+        "munCode": "ML",
+        "munName": "MCLENNAN",
+        "subdName": "HOGAN H",
+        "taxCodeArea": "00,28,52,86",
+        "censusTractIdent": "1600",
+        "censusBlockGroup": "3"
+      },
+      "address": {
+        "country": "US",
+        "countrySubd": "TX",
+        "line1": "1013 LA VEGA ST",
+        "line2": "WACO, TX 76705",
+        "locality": "WACO",
+        "matchCode": "ExaStr",
+        "oneLine": "1013 LA VEGA ST, WACO, TX 76705",
+        "postal1": "76705",
+        "postal2": "2910",
+        "postal3": "C010",
+        "stateFips": "48",
+        "situsHouseNumber": "1013",
+        "situsStreetName": "LA VEGA",
+        "situsAddressSuffix": "ST"
+      },
+      "location": {
+        "accuracy": "Rooftop",
+        "latitude": "31.593885",
+        "longitude": "-97.098923",
+        "distance": 0.0,
+        "geoid": "CO48309, CS4894055, DB4826280, ND0000018168, PL4807408, ZI76705",
+        "geoIdV4": {
+          "CO": "2dfe195302816618dbb3a04825795c0a",
+          "CS": "d53e4a74f62c3f401952377572cf6db2",
+          "DB": "66af3c942df49330713faaeb1a98169c",
+          "N2": "be4a074c3932cb99dbf8ba6fd4fa31bc",
+          "PL": "0de63831f1d5c99b90cb4284e38dbc29",
+          "SB": "7cdf10b98a420e8beafd3a6da645e176, 4fe576291be254e95d5a98f2e35a2716, 9154dfdf78e5bd1aab6405a665f033c7, bbe817bf491462257f02259c7ec0173a, 6a4f2b17187ab7d3592a790a1c7acf5a",
+          "ZI": "95482de2d2768feff236e31aa4b549ed"
+        }
+      },
+      "summary": {
+        "absenteeInd": "ABSENTEE(MAIL AND SITUS NOT =)",
+        "propClass": "Single Family Residence / Townhouse",
+        "propSubType": "Residential",
+        "propType": "SFR",
+        "propertyType": "SINGLE FAMILY RESIDENCE",
+        "yearBuilt": 1942,
+        "propLandUse": "SFR",
+        "propIndicator": 10,
+        "legal1": "HOGAN H LOT 7 BLOCK 11 ACRES .2273",
+        "quitClaimFlag": "False",
+        "REOflag": "False"
+      },
+      "utilities": {
+        "coolingType": "YES",
+        "heatingType": "YES"
+      },
+      "sale": {
+        "sequenceSaleHistory": 1,
+        "sellerName": "ABFC 2005-AQ1 TRUST",
+        "saleSearchDate": "2009-04-20",
+        "saleTransDate": "2009-03-21",
+        "transactionIdent": "267850294",
+        "amount": {
+          "saleRecDate": "2009-04-20",
+          "saleDisclosureType": 1,
+          "saleDocType": "DEED",
+          "saleDocNum": "0000011307",
+          "saleTransType": "Resale"
+        },
+        "calculation": {}
+      },
+      "building": {
+        "size": {
+          "bldgSize": 1228.0,
+          "grossSize": 1228.0,
+          "grossSizeAdjusted": 1228.0,
+          "groundFloorSize": 1228.0,
+          "livingSize": 1228.0,
+          "sizeInd": "LIVING SQFT",
+          "universalSize": 1228.0
+        },
+        "rooms": {
+          "bathsFull": 1,
+          "bathsTotal": 1.0,
+          "beds": 3,
+          "roomsTotal": 6
+        },
+        "interior": {
+          "floors": "CARPET"
+        },
+        "construction": {
+          "constructionType": "WOOD",
+          "foundationType": "PIER",
+          "frameType": "WOOD",
+          "roofCover": "COMPOSITION SHINGLE",
+          "wallType": "WOOD",
+          "propertyStructureMajorImprovementsYear": "1995"
+        },
+        "parking": {
+          "garageType": "Garage, Detached",
+          "prkgSize": 256.0,
+          "prkgSpaces": "1",
+          "prkgType": "Garage, Detached"
+        },
+        "summary": {
+          "levels": 1,
+          "storyDesc": "CONVENTIONAL HOUSE",
+          "view": "VIEW - NONE",
+          "viewCode": "000"
+        }
+      },
+      "assessment": {
+        "appraised": {},
+        "assessed": {
+          "assdImprValue": 111060.0,
+          "assdLandValue": 15250.0,
+          "assdTtlValue": 126310.0
+        },
+        "market": {
+          "mktImprValue": 111060.0,
+          "mktLandValue": 15250.0,
+          "mktTtlValue": 126310.0
+        },
+        "tax": {
+          "taxAmt": 3016.42,
+          "taxPerSizeUnit": 2.46,
+          "taxYear": 2023.0,
+          "exemption": {},
+          "exemptiontype": {}
+        },
+        "improvementPercent": 87,
+        "owner": {
+          "corporateIndicator": "N",
+          "type": "INDIVIDUAL",
+          "description": "INDIVIDUAL",
+          "owner1": {
+            "fullName": "DAVID PRIKRYL",
+            "lastName": "PRIKRYL ",
+            "firstNameAndMi": "DAVID "
+          },
+          "owner2": {},
+          "owner3": {},
+          "owner4": {},
+          "absenteeOwnerStatus": "A",
+          "mailingAddressOneLine": "607 UPTMORE RD, WEST, TX 76691-2346"
+        },
+        "mortgage": {
+          "FirstConcurrent": {
+            "deedType": "GD"
+          },
+          "SecondConcurrent": {},
+          "title": {
+            "companyName": "FIRST AMERICAN TITLE",
+            "companyCode": "1643"
+          }
+        }
+      },
+      "vintage": {
+        "lastModified": "2025-01-09",
+        "pubDate": "2025-01-09"
+      }
+    }
+  ]
+}

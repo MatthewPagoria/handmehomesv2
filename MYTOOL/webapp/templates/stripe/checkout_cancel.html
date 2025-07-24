@@ -1,0 +1,394 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout Cancelled - HandMeHomes{% endblock %}
+
+{% block content %}
+<!-- Modern Gradient Background -->
+<div class="checkout-cancel-container">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                
+                <!-- Main Card -->
+                <div class="cancel-card">
+                    <div class="cancel-header">
+                        <div class="cancel-icon">
+                            <i class="fas fa-pause-circle"></i>
+                        </div>
+                        <h1>Checkout Paused</h1>
+                        <p>No problem at all! Your account is still active.</p>
+                    </div>
+                    
+                    <div class="cancel-body">
+                        <div class="info-section">
+                            <div class="info-icon">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                            <div class="info-content">
+                                <h3>You can still use HandMeHomes!</h3>
+                                <p>Your free account includes <strong>3 property analyses per month</strong> with basic features. No credit card required.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <a href="{{ url_for('index') }}" class="btn btn-primary-custom">
+                                <i class="fas fa-home"></i>
+                                Continue with Free Plan
+                            </a>
+                            <a href="{{ url_for('pricing_page') }}" class="btn btn-secondary-custom">
+                                <i class="fas fa-star"></i>
+                                View Plans Again
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Help Section -->
+                <div class="help-card">
+                    <div class="help-header">
+                        <i class="fas fa-life-ring"></i>
+                        <h3>Need Assistance?</h3>
+                    </div>
+                    <p>Have questions about our plans or need help with anything? We're here to support you!</p>
+                    
+                    <div class="help-options">
+                        <a href="mailto:support@handmehomes.com" class="help-option">
+                            <div class="help-icon">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <div class="help-text">
+                                <strong>Email Support</strong>
+                                <span>support@handmehomes.com</span>
+                            </div>
+                        </a>
+                        
+                        {% if current_user.is_authenticated %}
+                        <a href="{{ url_for('messages.user_messages') }}" class="help-option">
+                            <div class="help-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="help-text">
+                                <strong>Message Center</strong>
+                                <span>Send us a direct message</span>
+                            </div>
+                        </a>
+                        {% else %}
+                        <a href="{{ url_for('auth0.login') }}" class="help-option">
+                            <div class="help-icon">
+                                <i class="fas fa-comments"></i>
+                            </div>
+                            <div class="help-text">
+                                <strong>Message Center</strong>
+                                <span>Login to send us a message</span>
+                            </div>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+:root {
+    --primary-gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --text-dark: #2c3e50;
+    --text-muted: #7f8c8d;
+    --border-radius: 16px;
+    --shadow: 0 10px 25px rgba(44, 62, 80, 0.1);
+    --shadow-hover: 0 15px 35px rgba(44, 62, 80, 0.15);
+}
+
+.checkout-cancel-container {
+    background: var(--primary-gradient);
+    min-height: 100vh;
+    padding: 2rem 0;
+    display: flex;
+    align-items: center;
+}
+
+.cancel-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.cancel-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-hover);
+}
+
+.cancel-header {
+    background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.cancel-icon {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1.5rem;
+    background: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(44, 62, 80, 0.1);
+}
+
+.cancel-icon i {
+    font-size: 2.5rem;
+    color: var(--warning-color);
+}
+
+.cancel-header h1 {
+    color: var(--text-dark);
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.cancel-header p {
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    margin: 0;
+}
+
+.cancel-body {
+    padding: 2.5rem 2rem;
+}
+
+.info-section {
+    background: #e8f5e8;
+    border-left: 4px solid var(--success-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.info-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--success-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.info-icon i {
+    color: white;
+    font-size: 1.25rem;
+}
+
+.info-content h3 {
+    color: var(--text-dark);
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.info-content p {
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.6;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary-custom, .btn-secondary-custom {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 2rem;
+    border-radius: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+.btn-primary-custom {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: 0 4px 12px rgba(44, 62, 80, 0.3);
+}
+
+.btn-primary-custom:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(44, 62, 80, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.btn-secondary-custom {
+    background: transparent;
+    color: var(--text-dark);
+    border: 2px solid #bdc3c7;
+}
+
+.btn-secondary-custom:hover {
+    background: #ecf0f1;
+    border-color: #95a5a6;
+    transform: translateY(-2px);
+    color: var(--text-dark);
+    text-decoration: none;
+}
+
+.help-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow);
+    padding: 2rem;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.help-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-hover);
+}
+
+.help-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.help-header i {
+    background: var(--primary-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 1.5rem;
+}
+
+.help-header h3 {
+    color: var(--text-dark);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.help-card > p {
+    color: var(--text-muted);
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+}
+
+.help-options {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+}
+
+.help-option {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    border: 2px solid #ecf0f1;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+}
+
+.help-option:hover {
+    border-color: #bdc3c7;
+    background: #f8f9fa;
+    transform: translateX(4px);
+    text-decoration: none;
+    color: inherit;
+}
+
+.help-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--primary-gradient);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.help-icon i {
+    color: white;
+    font-size: 1.25rem;
+}
+
+.help-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.help-text strong {
+    color: var(--text-dark);
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.help-text span {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .checkout-cancel-container {
+        padding: 1rem 0;
+    }
+    
+    .cancel-header {
+        padding: 2rem 1.5rem 1.5rem;
+    }
+    
+    .cancel-header h1 {
+        font-size: 1.875rem;
+    }
+    
+    .cancel-body {
+        padding: 2rem 1.5rem;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .help-card {
+        padding: 1.5rem;
+    }
+    
+    .info-section {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+
+@media (min-width: 768px) {
+    .help-options {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+</style>
+{% endblock %} 

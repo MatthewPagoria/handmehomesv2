@@ -1,0 +1,541 @@
+{% extends "base.html" %}
+
+{% block title %}HandMeHomes - {{ message.title }}{% endblock %}
+
+{% block content %}
+<div class="view-message-container">
+    <div class="view-message-header">
+        <a href="{% if current_user.is_specific_admin() %}{{ url_for('messages.admin_messages') }}{% else %}{{ url_for('messages.user_messages') }}{% endif %}" class="back-button">
+            <i class="fas fa-arrow-left"></i> Back to Messages
+        </a>
+        <div class="message-info">
+            <h1>{{ message.title }}</h1>
+            <div class="message-meta">
+                <span class="message-status status-{{ message.status }}">
+                    {{ message.status.replace('_', ' ').title() }}
+                </span>
+                <span class="message-priority priority-{{ message.priority }}">
+                    {{ message.priority.title() }}
+                </span>
+                <span class="message-date">
+                    <i class="fas fa-clock"></i>
+                    {{ message.created_at|format_datetime }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="message-thread">
+        <!-- Original Message -->
+        <div class="message-item original-message">
+            <div class="message-author">
+                <div class="author-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="author-info">
+                    <strong>{{ message.user_email }}</strong>
+                    <small>{{ message.created_at|format_datetime }}</small>
+                </div>
+                <div class="message-type">
+                    <span class="type-badge user-message">You</span>
+                </div>
+            </div>
+            <div class="message-content">
+                <p>{{ message.body|replace('\n', '<br>')|safe }}</p>
+            </div>
+        </div>
+
+        <!-- Replies -->
+        {% for reply in replies %}
+            {% if not reply.is_internal or current_user.is_specific_admin() %}
+                <div class="message-item reply-message {% if reply.is_admin %}admin-reply{% endif %} {% if reply.is_automated %}automated-message{% endif %}">
+                    <div class="message-author">
+                        <div class="author-avatar">
+                            <i class="fas fa-{% if reply.is_automated %}robot{% elif reply.is_admin %}user-shield{% else %}user{% endif %}"></i>
+                        </div>
+                        <div class="author-info">
+                            <strong>
+                                {% if reply.is_automated %}
+                                    HandMeHomes System
+                                {% elif reply.is_admin %}
+                                    Support Team
+                                {% else %}
+                                    {{ reply.author_email }}
+                                {% endif %}
+                            </strong>
+                            <small>{{ reply.created_at|format_datetime }}</small>
+                        </div>
+                        <div class="message-type">
+                            <span class="type-badge {% if reply.is_automated %}automated-message-badge{% elif reply.is_admin %}admin-message{% else %}user-message{% endif %}">
+                                {% if reply.is_automated %}
+                                    Automated
+                                {% elif reply.is_admin %}
+                                    {% if reply.is_internal %}
+                                        Internal Note
+                                    {% else %}
+                                        Support
+                                    {% endif %}
+                                {% else %}
+                                    You
+                                {% endif %}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="message-content">
+                        <p>{{ reply.body|replace('\n', '<br>')|safe }}</p>
+                    </div>
+                </div>
+            {% endif %}
+        {% endfor %}
+    </div>
+
+    <!-- Reply Form -->
+    {% if message.status == 'closed' %}
+        <div class="reply-form-container closed-ticket">
+            <div class="closed-notice">
+                <i class="fas fa-lock"></i>
+                <h3>This ticket is closed</h3>
+                <p>This support ticket has been resolved and closed. If you need further assistance, please <a href="{{ url_for('messages.create_message') }}">create a new support ticket</a>.</p>
+            </div>
+        </div>
+    {% else %}
+        <div class="reply-form-container">
+            <h3>Reply to this message</h3>
+            <form id="reply-form" class="reply-form">
+                <div class="form-group">
+                    <textarea id="reply-body" name="body" class="form-control" rows="4" required
+                              placeholder="Type your reply here..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-reply"></i> Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.view-message-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.view-message-header {
+    margin-bottom: 2rem;
+}
+
+.back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    transition: color 0.2s ease;
+}
+
+.back-button:hover {
+    color: white;
+}
+
+.message-info h1 {
+    color: white;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.message-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+}
+
+.message-status, .message-priority {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-open {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-resolved {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-closed {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.priority-low {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.priority-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.priority-high {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.message-date {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+}
+
+.message-thread {
+    margin-bottom: 2rem;
+}
+
+.message-item {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.message-item.original-message {
+    border-left: 4px solid #3b82f6;
+}
+
+.message-item.admin-reply {
+    border-left: 4px solid #10b981;
+    background: linear-gradient(135deg, #fefefe, #f0fdf4);
+}
+
+.message-item.automated-message {
+    border-left: 4px solid #6366f1;
+    background: linear-gradient(135deg, #fefefe, #f1f5f9);
+    position: relative;
+}
+
+.message-item.automated-message::before {
+    content: "🤖 AUTOMATED MESSAGE";
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    background: #6366f1;
+    color: white;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.message-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.author-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #6b7280;
+    font-size: 1.25rem;
+}
+
+.admin-reply .author-avatar {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.automated-message .author-avatar {
+    background: #e0e7ff;
+    color: #6366f1;
+}
+
+.author-info {
+    flex: 1;
+}
+
+.author-info strong {
+    display: block;
+    color: #1f2937;
+    font-weight: 600;
+}
+
+.author-info small {
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+.type-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.user-message {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.admin-message {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.automated-message-badge {
+    background: #e0e7ff;
+    color: #6366f1;
+}
+
+.message-content {
+    color: #374151;
+    line-height: 1.6;
+}
+
+.message-content p {
+    margin: 0;
+}
+
+.reply-form-container {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid #e5e7eb;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.reply-form-container h3 {
+    color: #1f2937;
+    margin: 0 0 1rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.reply-form-container.closed-ticket {
+    background: #f9fafb;
+    border: 2px solid #e5e7eb;
+}
+
+.closed-notice {
+    text-align: center;
+    padding: 2rem;
+    color: #6b7280;
+}
+
+.closed-notice i {
+    font-size: 3rem;
+    color: #9ca3af;
+    margin-bottom: 1rem;
+}
+
+.closed-notice h3 {
+    color: #374151;
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+}
+
+.closed-notice p {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.closed-notice a {
+    color: #3b82f6;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.closed-notice a:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    background: white;
+    color: #374151;
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-primary:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 768px) {
+    .view-message-container {
+        padding: 1rem;
+    }
+    
+    .message-item {
+        padding: 1rem;
+    }
+    
+    .message-author {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .author-info {
+        text-align: center;
+    }
+    
+    .message-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+    
+    .reply-form-container {
+        padding: 1.5rem;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const replyForm = document.getElementById('reply-form');
+    const replyBody = document.getElementById('reply-body');
+    const submitButton = replyForm.querySelector('button[type="submit"]');
+    
+    // Auto-resize textarea
+    replyBody.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+    
+    // Handle form submission
+    replyForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const body = replyBody.value.trim();
+        if (!body) {
+            alert('Please enter a reply message.');
+            return;
+        }
+        
+        // Disable button during submission
+        submitButton.disabled = true;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+        
+        // Send reply
+        fetch(`{{ url_for('messages.reply_to_message', message_id=message.message_id) }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                body: body
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload the page to show the new reply
+                window.location.reload();
+            } else {
+                alert('Error sending reply: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error sending reply. Please try again.');
+        })
+        .finally(() => {
+            // Re-enable button
+            submitButton.disabled = false;
+            submitButton.innerHTML = '<i class="fas fa-reply"></i> Send Reply';
+        });
+    });
+});
+</script>
+{% endblock %} 

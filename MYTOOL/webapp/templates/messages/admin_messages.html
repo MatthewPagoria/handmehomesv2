@@ -1,0 +1,677 @@
+{% extends "base.html" %}
+
+{% block title %}HandMeHomes - Admin Messages{% endblock %}
+
+{% block content %}
+<div class="admin-messages-container">
+    <div class="admin-messages-header">
+        <h1><i class="fas fa-envelope-open-text"></i> Support Messages</h1>
+        <p>Manage all user support tickets and messages</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.total_messages }}</h3>
+                <p>Total Messages</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-envelope"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.open_messages }}</h3>
+                <p>Open Messages</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.in_progress_messages }}</h3>
+                <p>In Progress</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-bell"></i>
+            </div>
+            <div class="stat-content">
+                <h3>{{ stats.unread_by_admin }}</h3>
+                <p>Unread</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Compact Filters -->
+    <div class="filters-bar">
+        <form method="GET" class="filters-form">
+            <span class="filter-label">Filter:</span>
+            <select id="status" name="status" class="filter-select">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                <option value="open" {% if status_filter == 'open' %}selected{% endif %}>Open</option>
+                <option value="in_progress" {% if status_filter == 'in_progress' %}selected{% endif %}>In Progress</option>
+                <option value="resolved" {% if status_filter == 'resolved' %}selected{% endif %}>Resolved</option>
+                <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+            <select id="priority" name="priority" class="filter-select">
+                <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>All Priority</option>
+                <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>Urgent</option>
+                <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+            </select>
+        </form>
+    </div>
+
+    <!-- Messages Grid -->
+    {% if messages %}
+        <div class="messages-grid">
+            {% for message in messages %}
+                <div class="message-card {% if message.unread_by_admin %}unread{% endif %} priority-{{ message.priority }}">
+                    <div class="message-card-header">
+                        <h3 class="message-title">
+                            <a href="{{ url_for('messages.view_message', message_id=message.message_id) }}">
+                                {{ message.title }}
+                            </a>
+                        </h3>
+                        <div class="message-meta">
+                            <span class="message-status status-{{ message.status }}">
+                                {{ message.status.replace('_', ' ').title() }}
+                            </span>
+                            <span class="message-priority priority-{{ message.priority }}">
+                                {{ message.priority.title() }}
+                            </span>
+                            {% if message.unread_by_admin %}
+                                <span class="unread-indicator">
+                                    <i class="fas fa-circle"></i> Unread
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="message-user">
+                        <i class="fas fa-user"></i>
+                        {{ message.user_email }}
+                    </div>
+                    
+                    <div class="message-body">
+                        <p>{{ message.body[:300] }}{% if message.body|length > 300 %}...{% endif %}</p>
+                    </div>
+                    
+                    <div class="message-card-footer">
+                        <div class="message-date">
+                            <i class="fas fa-clock"></i>
+                            {{ message.created_at|time_ago }}
+                        </div>
+                        {% if message.last_updated != message.created_at %}
+                            <div class="message-updated">
+                                <i class="fas fa-reply"></i>
+                                Updated {{ message.last_updated|time_ago }}
+                            </div>
+                        {% endif %}
+                        <div class="message-actions">
+                            <select class="status-select" data-message-id="{{ message.message_id }}">
+                                <option value="open" {% if message.status == 'open' %}selected{% endif %}>Open</option>
+                                <option value="in_progress" {% if message.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                <option value="resolved" {% if message.status == 'resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="closed" {% if message.status == 'closed' %}selected{% endif %}>Closed</option>
+                            </select>
+                            <button class="btn btn-sm btn-danger" onclick="deleteMessage('{{ message.message_id }}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h2>No Messages Found</h2>
+            <p>No messages match your current filters. Try adjusting your search criteria.</p>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.admin-messages-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.admin-messages-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.admin-messages-header h1 {
+    color: #111827;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.admin-messages-header p {
+    color: #6b7280;
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-content h3 {
+    margin: 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.stat-content p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.filters-bar {
+    margin-bottom: 1.5rem;
+}
+
+.filters-form {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.filter-label {
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.filter-select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.9);
+    color: #374151;
+    min-width: 130px;
+    transition: all 0.2s ease;
+}
+
+.filter-select:focus {
+    outline: none;
+    background: white;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-sm {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.8rem;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.messages-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.message-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.message-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.message-card.unread {
+    border-left: 4px solid #3b82f6;
+    background: linear-gradient(135deg, #fefefe, #f8fafc);
+}
+
+.message-card.priority-high {
+    border-left: 4px solid #f59e0b;
+}
+
+.message-card.priority-urgent {
+    border-left: 4px solid #ef4444;
+}
+
+.message-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.message-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    flex: 1;
+}
+
+.message-title a {
+    color: #1f2937;
+    text-decoration: none;
+}
+
+.message-title a:hover {
+    color: #3b82f6;
+}
+
+.message-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+.message-status, .message-priority {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-open {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-resolved {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-closed {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.priority-low {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.priority-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.priority-high {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.unread-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #3b82f6;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.unread-indicator i {
+    font-size: 0.5rem;
+}
+
+.message-user {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.message-body {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.message-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 1rem;
+}
+
+.message-date, .message-updated {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.message-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.status-select {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    background: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: #111827;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.empty-state h2 {
+    color: #111827;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.empty-state p {
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: #6b7280;
+    font-size: 1rem;
+}
+
+@media (max-width: 768px) {
+    .admin-messages-container {
+        padding: 1rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .filters-form {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .filter-label {
+        flex-basis: 100%;
+        margin-bottom: 0.25rem;
+        font-size: 0.85rem;
+    }
+    
+    .filter-select {
+        flex: 1;
+        min-width: 110px;
+        font-size: 0.85rem;
+    }
+    
+    .message-card {
+        padding: 1rem;
+    }
+    
+    .message-card-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .message-meta {
+        flex-direction: row;
+        align-items: center;
+        align-self: flex-start;
+    }
+    
+    .message-card-footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle status changes
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', function() {
+            const messageId = this.dataset.messageId;
+            const newStatus = this.value;
+            
+            fetch(`/admin/messages/${messageId}/status`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    status: newStatus
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Update the status badge
+                    const statusBadge = this.closest('.message-card').querySelector('.message-status');
+                    statusBadge.className = `message-status status-${newStatus}`;
+                    statusBadge.textContent = newStatus.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    
+                    // Show success message
+                    showToast('Status updated successfully', 'success');
+                } else {
+                    showToast('Failed to update status: ' + data.error, 'error');
+                    // Revert the select value
+                    this.value = this.dataset.originalValue || 'open';
+                }
+            })
+            .catch(error => {
+                showToast('Error updating status: ' + error.message, 'error');
+                // Revert the select value
+                this.value = this.dataset.originalValue || 'open';
+            });
+        });
+        
+        // Store original value for reverting on error
+        select.dataset.originalValue = select.value;
+    });
+});
+
+function deleteMessage(messageId) {
+    if (!confirm('Are you sure you want to delete this message? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch(`/admin/messages/${messageId}/delete`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the message card from the DOM
+            const messageCard = document.querySelector(`[data-message-id="${messageId}"]`).closest('.message-card');
+            messageCard.remove();
+            
+            showToast('Message deleted successfully', 'success');
+        } else {
+            showToast('Failed to delete message: ' + data.error, 'error');
+        }
+    })
+    .catch(error => {
+        showToast('Error deleting message: ' + error.message, 'error');
+    });
+}
+
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 16px 20px;
+        background: ${type === 'success' ? '#10b981' : type === 'error' ? '#ef4444' : '#3b82f6'};
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 10000;
+        font-weight: 500;
+        font-size: 14px;
+        max-width: 400px;
+        animation: slideIn 0.3s ease;
+    `;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+    }, 4000);
+}
+
+// Auto-submit form when filters change
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('status');
+    const prioritySelect = document.getElementById('priority');
+    const form = document.querySelector('.filters-form');
+    
+    function autoSubmitForm() {
+        form.submit();
+    }
+    
+    if (statusSelect) {
+        statusSelect.addEventListener('change', autoSubmitForm);
+    }
+    
+    if (prioritySelect) {
+        prioritySelect.addEventListener('change', autoSubmitForm);
+    }
+});
+</script>
+{% endblock %} 

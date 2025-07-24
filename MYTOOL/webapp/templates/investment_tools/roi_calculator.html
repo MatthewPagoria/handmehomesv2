@@ -1,0 +1,801 @@
+{% extends "base.html" %}
+
+{% block title %}ROI Calculator - Investment Lessons{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --text-white: #ffffff;
+    --text-gray: #6b7280;
+    --text-light-gray: #9ca3af;
+    --border-color: #e5e7eb;
+    --border-dark: #111827;
+    --background-light: #f9fafb;
+    --background-white: #ffffff;
+    --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.roi-lesson-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.lesson-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+}
+
+.lesson-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #111827;
+}
+
+.section-subtitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 2rem 0 1rem 0;
+}
+
+.content-text {
+    font-size: 1.1rem;
+    color: #374151;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.example-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.example-box::before {
+    content: '📊 EXAMPLE';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.calculation-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.calculation-box::before {
+    content: '🧮 CALCULATION';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #111827;
+    text-align: center;
+}
+
+.highlight-box {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.highlight-box::before {
+    content: '💡 KEY INSIGHT';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #f59e0b;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.step-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+}
+
+.step-list li {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 3rem;
+}
+
+.step-list li::before {
+    content: counter(step-counter);
+    counter-increment: step-counter;
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    background: #111827;
+    color: #ffffff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.step-list {
+    counter-reset: step-counter;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.metric-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.metric-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.metric-description {
+    color: #6b7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.metric-formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: #111827;
+    margin-top: 1rem;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.data-table th {
+    background: #111827;
+    color: #ffffff;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.warning-box {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.warning-box::before {
+    content: '⚠️ WARNING';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #ef4444;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.success-box {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.success-box::before {
+    content: '✅ SUCCESS TIP';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #10b981;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .lesson-section {
+        padding: 1.5rem;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-table {
+        font-size: 0.9rem;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="roi-lesson-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">ROI Calculator</h1>
+            <p class="page-subtitle">
+                Master Return on Investment (ROI) analysis for real estate. Learn how to calculate, 
+                compare, and optimize returns across different investment strategies and property types.
+            </p>
+        </div>
+
+        <!-- What is ROI -->
+        <div class="lesson-section">
+            <h2 class="section-title">What is Return on Investment (ROI)?</h2>
+            
+            <p class="content-text">
+                Return on Investment (ROI) is a financial metric used to evaluate the efficiency and 
+                profitability of an investment. It measures the return generated relative to the cost 
+                of the investment, expressed as a percentage.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Simple Definition:</strong> ROI = (Net Profit ÷ Total Investment) × 100
+            </div>
+
+            <p class="content-text">
+                ROI is one of the most important metrics in real estate investing because it allows you 
+                to compare different investment opportunities on an equal basis. A higher ROI indicates 
+                a more profitable investment relative to the amount invested.
+            </p>
+
+            <div class="example-box">
+                <h3>Basic ROI Example</h3>
+                <p>You invest $100,000 in a property and sell it for $120,000 after expenses:</p>
+                <p><strong>Total Investment: $100,000</strong></p>
+                <p><strong>Net Profit: $20,000</strong></p>
+                <p><strong>ROI: ($20,000 ÷ $100,000) × 100 = 20%</strong></p>
+                <p>This investment generated a 20% return on your initial investment.</p>
+            </div>
+        </div>
+
+        <!-- Types of ROI -->
+        <div class="lesson-section">
+            <h2 class="section-title">Types of ROI in Real Estate</h2>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Cash-on-Cash ROI</h3>
+                    <p class="metric-description">
+                        Measures annual cash flow relative to the actual cash invested. 
+                        Most relevant for rental properties.
+                    </p>
+                    <div class="metric-formula">
+                        CoC ROI = (Annual Cash Flow ÷ Cash Invested) × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Total ROI</h3>
+                    <p class="metric-description">
+                        Includes both cash flow and appreciation over the investment period. 
+                        Provides a complete picture of returns.
+                    </p>
+                    <div class="metric-formula">
+                        Total ROI = [(Total Profit + Appreciation) ÷ Total Investment] × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Annualized ROI</h3>
+                    <p class="metric-description">
+                        Converts multi-year returns to an annual basis for easier comparison 
+                        across different investment periods.
+                    </p>
+                    <div class="metric-formula">
+                        Annualized ROI = [(Final Value ÷ Initial Investment)^(1/Years) - 1] × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Leveraged ROI</h3>
+                    <p class="metric-description">
+                        Measures return on your actual cash investment when using financing. 
+                        Can significantly amplify returns.
+                    </p>
+                    <div class="metric-formula">
+                        Leveraged ROI = (Net Profit ÷ Cash Invested) × 100
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed ROI Calculations -->
+        <div class="lesson-section">
+            <h2 class="section-title">Step-by-Step ROI Analysis</h2>
+
+            <p class="content-text">
+                Let's walk through a comprehensive ROI analysis for a real estate investment. 
+                This systematic approach will help you evaluate any investment opportunity.
+            </p>
+
+            <div class="calculation-box">
+                <h3>Investment Scenario</h3>
+                <ul>
+                    <li>Property Purchase Price: $300,000</li>
+                    <li>Down Payment: $60,000 (20%)</li>
+                    <li>Closing Costs: $6,000</li>
+                    <li>Renovation Costs: $15,000</li>
+                    <li>Monthly Rent: $2,500</li>
+                    <li>Holding Period: 5 years</li>
+                    <li>Expected Appreciation: 3% annually</li>
+                </ul>
+            </div>
+
+            <h3 class="section-subtitle">Step 1: Calculate Total Cash Investment</h3>
+            <div class="calculation-box">
+                <p><strong>Down Payment: $60,000</strong></p>
+                <p><strong>Closing Costs: $6,000</strong></p>
+                <p><strong>Renovation Costs: $15,000</strong></p>
+                <p><strong>Total Cash Investment: $81,000</strong></p>
+            </div>
+
+            <h3 class="section-subtitle">Step 2: Calculate Annual Cash Flow</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Income/Expense</th>
+                            <th>Monthly</th>
+                            <th>Annual</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Gross Rent</td>
+                            <td>$2,500</td>
+                            <td>$30,000</td>
+                        </tr>
+                        <tr>
+                            <td>Vacancy (5%)</td>
+                            <td>-$125</td>
+                            <td>-$1,500</td>
+                        </tr>
+                        <tr>
+                            <td>Property Taxes</td>
+                            <td>-$300</td>
+                            <td>-$3,600</td>
+                        </tr>
+                        <tr>
+                            <td>Insurance</td>
+                            <td>-$100</td>
+                            <td>-$1,200</td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance</td>
+                            <td>-$200</td>
+                            <td>-$2,400</td>
+                        </tr>
+                        <tr>
+                            <td>Property Management</td>
+                            <td>-$200</td>
+                            <td>-$2,400</td>
+                        </tr>
+                        <tr>
+                            <td>Mortgage Payment</td>
+                            <td>-$1,363</td>
+                            <td>-$16,356</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Net Cash Flow</strong></td>
+                            <td><strong>$212</strong></td>
+                            <td><strong>$2,544</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="section-subtitle">Step 3: Calculate Appreciation</h3>
+            <div class="calculation-box">
+                <p><strong>Initial Property Value: $300,000</strong></p>
+                <p><strong>Annual Appreciation Rate: 3%</strong></p>
+                <p><strong>Holding Period: 5 years</strong></p>
+                <p><strong>Future Value: $300,000 × (1.03)^5 = $347,782</strong></p>
+                <p><strong>Total Appreciation: $347,782 - $300,000 = $47,782</strong></p>
+            </div>
+
+            <h3 class="section-subtitle">Step 4: Calculate Total ROI</h3>
+            <div class="calculation-box">
+                <p><strong>Total Cash Flow (5 years): $2,544 × 5 = $12,720</strong></p>
+                <p><strong>Total Appreciation: $47,782</strong></p>
+                <p><strong>Total Profit: $12,720 + $47,782 = $60,502</strong></p>
+                <p><strong>Total ROI: ($60,502 ÷ $81,000) × 100 = 74.7%</strong></p>
+                <p><strong>Annualized ROI: [(1.747)^(1/5) - 1] × 100 = 11.8%</strong></p>
+            </div>
+
+            <h3 class="section-subtitle">Step 5: Calculate Cash-on-Cash ROI</h3>
+            <div class="calculation-box">
+                <p><strong>Annual Cash Flow: $2,544</strong></p>
+                <p><strong>Cash Invested: $81,000</strong></p>
+                <p><strong>Cash-on-Cash ROI: ($2,544 ÷ $81,000) × 100 = 3.14%</strong></p>
+            </div>
+        </div>
+
+        <!-- ROI Comparison -->
+        <div class="lesson-section">
+            <h2 class="section-title">ROI Comparison Across Investment Types</h2>
+
+            <p class="content-text">
+                Understanding how ROI varies across different investment types helps you make 
+                informed decisions about where to allocate your capital.
+            </p>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Investment Type</th>
+                            <th>Typical ROI Range</th>
+                            <th>Risk Level</th>
+                            <th>Liquidity</th>
+                            <th>Key Considerations</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Rental Properties</td>
+                            <td>8-12%</td>
+                            <td>Medium</td>
+                            <td>Low</td>
+                            <td>Cash flow, appreciation, tax benefits</td>
+                        </tr>
+                        <tr>
+                            <td>Fix & Flip</td>
+                            <td>15-30%</td>
+                            <td>High</td>
+                            <td>Medium</td>
+                            <td>Quick returns, market timing, renovation skills</td>
+                        </tr>
+                        <tr>
+                            <td>REITs</td>
+                            <td>6-10%</td>
+                            <td>Low-Medium</td>
+                            <td>High</td>
+                            <td>Diversification, professional management</td>
+                        </tr>
+                        <tr>
+                            <td>Stock Market</td>
+                            <td>7-10%</td>
+                            <td>Medium</td>
+                            <td>High</td>
+                            <td>Liquidity, diversification, market volatility</td>
+                        </tr>
+                        <tr>
+                            <td>Bonds</td>
+                            <td>2-5%</td>
+                            <td>Low</td>
+                            <td>High</td>
+                            <td>Stability, income, inflation risk</td>
+                        </tr>
+                        <tr>
+                            <td>Savings Account</td>
+                            <td>0.5-2%</td>
+                            <td>Very Low</td>
+                            <td>Very High</td>
+                            <td>Safety, accessibility, inflation erosion</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Factors Affecting ROI -->
+        <div class="lesson-section">
+            <h2 class="section-title">Factors That Affect ROI</h2>
+
+            <h3 class="section-subtitle">1. Property Location</h3>
+            <p class="content-text">
+                Location is the most critical factor affecting ROI. Properties in high-demand areas 
+                typically command higher rents and experience better appreciation.
+            </p>
+
+            <div class="example-box">
+                <h3>Location Impact Example</h3>
+                <p><strong>Downtown Property:</strong> $2,500/month rent, 5% annual appreciation</p>
+                <p><strong>Suburban Property:</strong> $1,800/month rent, 3% annual appreciation</p>
+                <p>Over 10 years, the downtown property generates significantly higher ROI due to 
+                both higher cash flow and better appreciation.</p>
+            </div>
+
+            <h3 class="section-subtitle">2. Financing Terms</h3>
+            <p class="content-text">
+                Interest rates, down payment requirements, and loan terms significantly impact ROI. 
+                Lower interest rates and higher leverage can amplify returns.
+            </p>
+
+            <h3 class="section-subtitle">3. Property Management</h3>
+            <p class="content-text">
+                Effective property management can maximize rental income and minimize expenses, 
+                directly improving ROI. Poor management can destroy returns.
+            </p>
+
+            <h3 class="section-subtitle">4. Market Conditions</h3>
+            <p class="content-text">
+                Economic factors, interest rates, and local market conditions all influence ROI. 
+                Timing your investments with market cycles can significantly impact returns.
+            </p>
+
+            <h3 class="section-subtitle">5. Property Condition</h3>
+            <p class="content-text">
+                Well-maintained properties typically command higher rents and experience better 
+                appreciation. Regular maintenance preserves and enhances ROI.
+            </p>
+        </div>
+
+        <!-- ROI Optimization Strategies -->
+        <div class="lesson-section">
+            <h2 class="section-title">ROI Optimization Strategies</h2>
+
+            <p class="content-text">
+                Successful investors use various strategies to maximize their ROI. Here are proven 
+                approaches to enhance your investment returns:
+            </p>
+
+            <div class="step-list">
+                <li><strong>Value-Add Improvements:</strong> Strategic renovations and upgrades can significantly increase rental income and property value.</li>
+                <li><strong>Efficient Financing:</strong> Optimize loan terms, interest rates, and down payments to maximize leverage and returns.</li>
+                <li><strong>Tax Optimization:</strong> Utilize depreciation, 1031 exchanges, and other tax strategies to improve after-tax returns.</li>
+                <li><strong>Operational Efficiency:</strong> Reduce expenses through bulk purchasing, efficient management, and preventive maintenance.</li>
+                <li><strong>Market Timing:</strong> Buy during market downturns and sell during upswings to capture additional appreciation.</li>
+                <li><strong>Portfolio Diversification:</strong> Spread risk across different property types and markets to improve overall returns.</li>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Leverage and ROI:</strong><br>
+                Using financing (leverage) can dramatically increase ROI. For example, a 10% return 
+                on a $100,000 property becomes a 20% return on your $50,000 down payment when using 
+                50% leverage. However, leverage also increases risk.
+            </div>
+        </div>
+
+        <!-- Common ROI Mistakes -->
+        <div class="lesson-section">
+            <h2 class="section-title">Common ROI Mistakes</h2>
+
+            <div class="warning-box">
+                <h3>Mistakes to Avoid:</h3>
+                <ul>
+                    <li><strong>Ignoring All Costs:</strong> Failing to include all expenses in ROI calculations leads to inflated returns.</li>
+                    <li><strong>Overestimating Appreciation:</strong> Being too optimistic about property value increases can lead to poor decisions.</li>
+                    <li><strong>Not Considering Taxes:</strong> After-tax ROI is what really matters for your financial planning.</li>
+                    <li><strong>Ignoring Opportunity Cost:</strong> Compare ROI to other investment options, not just cash returns.</li>
+                    <li><strong>Short-Term Thinking:</strong> Real estate is a long-term investment; focus on sustainable returns.</li>
+                    <li><strong>Not Factoring in Liquidity:</strong> Real estate is illiquid; consider your need for accessible funds.</li>
+                </ul>
+            </div>
+
+            <div class="success-box">
+                <h3>Best Practices:</h3>
+                <ul>
+                    <li><strong>Conservative Estimates:</strong> Use realistic, conservative numbers in your ROI projections.</li>
+                    <li><strong>Comprehensive Analysis:</strong> Include all costs, taxes, and potential risks in your calculations.</li>
+                    <li><strong>Regular Monitoring:</strong> Track actual vs. projected ROI and adjust strategies as needed.</li>
+                    <li><strong>Diversification:</strong> Don't put all your eggs in one basket; spread risk across multiple investments.</li>
+                    <li><strong>Professional Advice:</strong> Consult with tax professionals and financial advisors for complex investments.</li>
+                    <li><strong>Long-Term Perspective:</strong> Focus on sustainable, long-term returns rather than quick profits.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="lesson-section">
+            <h2 class="section-title">Conclusion</h2>
+
+            <p class="content-text">
+                ROI analysis is essential for making informed real estate investment decisions. 
+                By understanding how to calculate and compare returns, you can build a profitable 
+                investment portfolio that meets your financial goals.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Key Takeaways:</strong>
+                <ul>
+                    <li>ROI = (Net Profit ÷ Total Investment) × 100</li>
+                    <li>Consider both cash flow and appreciation in total ROI calculations</li>
+                    <li>Compare ROI across different investment types and opportunities</li>
+                    <li>Factor in all costs, taxes, and risks in your analysis</li>
+                    <li>Use leverage strategically to amplify returns (but understand the risks)</li>
+                    <li>Focus on long-term, sustainable returns rather than quick profits</li>
+                </ul>
+            </div>
+
+            <p class="content-text">
+                Remember, successful investing is about making informed decisions based on thorough 
+                analysis. ROI provides the framework for evaluating opportunities and building wealth 
+                through real estate investment.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %} 

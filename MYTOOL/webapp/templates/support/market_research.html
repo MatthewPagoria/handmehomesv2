@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}Market Research - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+body { background: #ffffff; color: #111827; }
+.market-research-page { padding: 2rem 0; min-height: 100vh; background: #ffffff; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 3rem; font-weight: 800; color: #111827; margin-bottom: 1rem; letter-spacing: -0.025em; position: relative; }
+.page-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #111827; border-radius: 2px; }
+.page-subtitle { font-size: 1.25rem; color: #374151; max-width: 600px; margin: 0 auto; line-height: 1.6; font-weight: 400; }
+.research-section { background: #ffffff; border: 2px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); padding: 2.5rem; margin-bottom: 3rem; position: relative; }
+.research-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #111827; }
+.research-title { font-size: 2rem; font-weight: 700; color: #111827; margin-bottom: 1.5rem; }
+.research-content { color: #374151; font-size: 1.15rem; line-height: 1.8; }
+.research-content strong { color: #111827; }
+.subsection { background: #f9fafb; border: 1px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); padding: 2rem; margin-bottom: 2rem; }
+.subsection-title { font-size: 1.5rem; font-weight: 600; color: #111827; margin-bottom: 1rem; }
+.subsection-content { color: #374151; font-size: 1.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="market-research-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Market Research</h1>
+            <p class="page-subtitle">Learn how to analyze real estate markets and identify investment opportunities.</p>
+        </div>
+        <div class="research-section">
+            <h2 class="research-title">Market Analysis Tools</h2>
+            <div class="research-content">
+                <p><strong>Market research</strong> is the foundation of successful real estate investing. Understanding local market dynamics helps you make informed investment decisions and maximize returns.</p>
+            </div>
+        </div>
+        <div class="subsection">
+            <h3 class="subsection-title">Market Fundamentals</h3>
+            <div class="subsection-content">
+                <p>Learn to analyze supply and demand, employment trends, population growth, and economic indicators that drive real estate values.</p>
+            </div>
+        </div>
+        <div class="subsection">
+            <h3 class="subsection-title">Comparative Market Analysis (CMA)</h3>
+            <div class="subsection-content">
+                <p>Master the art of comparing similar properties to determine fair market value and identify undervalued opportunities.</p>
+            </div>
+        </div>
+        <div class="subsection">
+            <h3 class="subsection-title">Market Timing</h3>
+            <div class="subsection-content">
+                <p>Understand market cycles and learn to identify the best times to buy, hold, or sell properties for maximum returns.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

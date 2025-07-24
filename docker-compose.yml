@@ -1,0 +1,244 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build: ./microservices/api_gateway
+    ports:
+      - "5001:5001"
+    environment:
+      - SERVICE_REGISTRY_URL=http://service-registry:8761/eureka
+      - USER_SERVICE_URL=http://user-service:8081
+      - PROPERTY_ANALYSIS_SERVICE_URL=http://property-analysis-service:8082
+      - PROPERTY_SEARCH_SERVICE_URL=http://property-search-service:8083
+      - DATA_STORAGE_SERVICE_URL=http://data-storage-service:8084
+    depends_on:
+      - service-registry
+      - user-service
+      - property-analysis-service
+      - property-search-service
+      - data-storage-service
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # User Service
+  user-service:
+    build: ./microservices/user_service
+    ports:
+      - "8081:8081"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/homeharvest
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SERVICE_REGISTRY_URL=http://service-registry:8761/eureka
+    depends_on:
+      - db
+      - service-registry
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8081/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Property Analysis Service
+  property-analysis-service:
+    build: ./microservices/property_analysis_service
+    ports:
+      - "8082:8082"
+    environment:
+      - SERVICE_REGISTRY_URL=http://service-registry:8761/eureka
+      - DATA_STORAGE_SERVICE_URL=http://data-storage-service:8084
+    depends_on:
+      - service-registry
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8082/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Property Search Service
+  property-search-service:
+    build: ./microservices/property_search_service
+    ports:
+      - "8083:8083"
+    environment:
+      - SERVICE_REGISTRY_URL=http://service-registry:8761/eureka
+      - PROPERTY_ANALYSIS_SERVICE_URL=http://property-analysis-service:8082
+    depends_on:
+      - service-registry
+      - property-analysis-service
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8083/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Data Storage Service
+  data-storage-service:
+    build: ./microservices/data_storage_service
+    ports:
+      - "8084:8084"
+    environment:
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/homeharvest
+      - SPRING_DATASOURCE_USERNAME=postgres
+      - SPRING_DATASOURCE_PASSWORD=postgres
+      - SERVICE_REGISTRY_URL=http://service-registry:8761/eureka
+    depends_on:
+      - db
+      - service-registry
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8084/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Service Registry (Eureka)
+  service-registry:
+    image: steeltoeoss/eureka-server
+    ports:
+      - "8761:8761"
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Database
+  db:
+    image: postgres:13
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_DB=homeharvest
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Monitoring - Prometheus
+  prometheus:
+    image: prom/prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./microservices/prometheus.yml:/etc/prometheus/prometheus.yml
+    depends_on:
+      - api-gateway
+      - user-service
+      - property-analysis-service
+      - property-search-service
+      - data-storage-service
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+  # Monitoring - Grafana
+  grafana:
+    image: grafana/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+  # Logging - Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.14.0
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+  # Logging - Logstash
+  logstash:
+    image: docker.elastic.co/logstash/logstash:7.14.0
+    ports:
+      - "5000:5000"
+      - "9600:9600"
+    volumes:
+      - ./microservices/logstash/pipeline:/usr/share/logstash/pipeline
+    depends_on:
+      - elasticsearch
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+  # Logging - Kibana
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.14.0
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+  # Distributed Tracing - Jaeger
+  jaeger:
+    image: jaegertracing/all-in-one:1.27
+    ports:
+      - "5775:5775/udp"
+      - "6831:6831/udp"
+      - "6832:6832/udp"
+      - "5778:5778"
+      - "16686:16686"
+      - "14268:14268"
+      - "14250:14250"
+    networks:
+      - homeharvest-network
+    restart: unless-stopped
+
+networks:
+  homeharvest-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  grafana_data:
+  elasticsearch_data:

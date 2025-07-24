@@ -1,0 +1,943 @@
+{% extends "base.html" %}
+
+{% block title %}Market Insights - Investment Lessons{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --text-white: #ffffff;
+    --text-gray: #6b7280;
+    --text-light-gray: #9ca3af;
+    --border-color: #e5e7eb;
+    --border-dark: #111827;
+    --background-light: #f9fafb;
+    --background-white: #ffffff;
+    --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.market-insights-lesson-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.lesson-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+}
+
+.lesson-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #111827;
+}
+
+.section-subtitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 2rem 0 1rem 0;
+}
+
+.content-text {
+    font-size: 1.1rem;
+    color: #374151;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.example-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.example-box::before {
+    content: '📊 EXAMPLE';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.calculation-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.calculation-box::before {
+    content: '🧮 CALCULATION';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #111827;
+    text-align: center;
+}
+
+.highlight-box {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.highlight-box::before {
+    content: '💡 KEY INSIGHT';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #f59e0b;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.step-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+}
+
+.step-list li {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 3rem;
+}
+
+.step-list li::before {
+    content: counter(step-counter);
+    counter-increment: step-counter;
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    background: #111827;
+    color: #ffffff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.step-list {
+    counter-reset: step-counter;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.metric-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.metric-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.metric-description {
+    color: #6b7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.metric-formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: #111827;
+    margin-top: 1rem;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.data-table th {
+    background: #111827;
+    color: #ffffff;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.warning-box {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.warning-box::before {
+    content: '⚠️ WARNING';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #ef4444;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.success-box {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.success-box::before {
+    content: '✅ SUCCESS TIP';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #10b981;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.cycle-phase {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    position: relative;
+}
+
+.cycle-phase::before {
+    content: '🔄 MARKET PHASE';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.research-method {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    position: relative;
+}
+
+.research-method::before {
+    content: '🔍 RESEARCH METHOD';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .lesson-section {
+        padding: 1.5rem;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-table {
+        font-size: 0.9rem;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="market-insights-lesson-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Market Insights</h1>
+            <p class="page-subtitle">
+                Master real estate market analysis with comprehensive insights into market cycles, 
+                indicators, research methodologies, and investment timing strategies.
+            </p>
+        </div>
+
+        <!-- What is Market Analysis -->
+        <div class="lesson-section">
+            <h2 class="section-title">What is Real Estate Market Analysis?</h2>
+            
+            <p class="content-text">
+                Real estate market analysis is the systematic evaluation of market conditions, trends, 
+                and factors that influence property values and investment opportunities. It's the foundation 
+                of informed investment decisions and successful real estate strategies.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Market Analysis Definition:</strong> The process of evaluating supply, demand, 
+                pricing trends, and economic factors to understand current and future market conditions 
+                for real estate investment decisions.
+            </div>
+
+            <p class="content-text">
+                Successful real estate investors don't just buy properties—they buy markets. Understanding 
+                market dynamics helps you identify the best opportunities, avoid overpaying, and maximize 
+                your investment returns.
+            </p>
+
+            <div class="example-box">
+                <h3>Market Analysis Impact Example</h3>
+                <p><strong>Scenario A:</strong> Investor buys in a declining market without analysis</p>
+                <ul>
+                    <li>Property value drops 15% over 2 years</li>
+                    <li>Rental rates decrease 10%</li>
+                    <li>Negative cash flow develops</li>
+                    <li>Total loss: $45,000</li>
+                </ul>
+                <p><strong>Scenario B:</strong> Investor analyzes market and buys in growth area</p>
+                <ul>
+                    <li>Property value increases 25% over 2 years</li>
+                    <li>Rental rates increase 15%</li>
+                    <li>Positive cash flow maintained</li>
+                    <li>Total gain: $75,000</li>
+                </ul>
+                <p><strong>Difference:</strong> $120,000 swing based on market analysis!</p>
+            </div>
+        </div>
+
+        <!-- Market Cycles -->
+        <div class="lesson-section">
+            <h2 class="section-title">Understanding Real Estate Market Cycles</h2>
+
+            <p class="content-text">
+                Real estate markets move in predictable cycles that typically last 10-18 years. 
+                Understanding these cycles is crucial for timing your investments and maximizing returns.
+            </p>
+
+            <div class="cycle-phase">
+                <h3>Phase 1: Recovery</h3>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Low property prices and high inventory</li>
+                    <li>High vacancy rates and low rental demand</li>
+                    <li>Negative market sentiment</li>
+                    <li>Limited new construction</li>
+                </ul>
+                <p><strong>Investment Strategy:</strong> Buy distressed properties, focus on cash flow, 
+                prepare for long-term holding. This is often the best time to acquire properties.</p>
+            </div>
+
+            <div class="cycle-phase">
+                <h3>Phase 2: Expansion</h3>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Rising property values and decreasing inventory</li>
+                    <li>Increasing rental demand and rates</li>
+                    <li>Positive market sentiment</li>
+                    <li>New construction begins</li>
+                </ul>
+                <p><strong>Investment Strategy:</strong> Buy properties with growth potential, 
+                focus on appreciation, consider value-add opportunities.</p>
+            </div>
+
+            <div class="cycle-phase">
+                <h3>Phase 3: Peak</h3>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>High property values and low inventory</li>
+                    <li>Strong rental demand and high rates</li>
+                    <li>Extremely positive market sentiment</li>
+                    <li>Excessive new construction</li>
+                </ul>
+                <p><strong>Investment Strategy:</strong> Be cautious, focus on cash flow, 
+                consider selling overvalued properties, avoid overpaying.</p>
+            </div>
+
+            <div class="cycle-phase">
+                <h3>Phase 4: Contraction</h3>
+                <p><strong>Characteristics:</strong></p>
+                <ul>
+                    <li>Declining property values and increasing inventory</li>
+                    <li>Decreasing rental demand and rates</li>
+                    <li>Negative market sentiment</li>
+                    <li>Construction slowdown</li>
+                </ul>
+                <p><strong>Investment Strategy:</strong> Hold quality properties, focus on cash flow, 
+                prepare for the next recovery phase, avoid panic selling.</p>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Cycle Timing Strategy:</strong><br>
+                The key to successful market cycle investing is to buy during recovery/early expansion 
+                and sell during peak phases. Most investors do the opposite—buying at peaks and selling 
+                during contractions.
+            </div>
+        </div>
+
+        <!-- Key Market Indicators -->
+        <div class="lesson-section">
+            <h2 class="section-title">Essential Market Indicators</h2>
+
+            <p class="content-text">
+                Market indicators provide objective data to evaluate market conditions. 
+                Successful investors track multiple indicators to form a comprehensive market view.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Days on Market (DOM)</h3>
+                    <p class="metric-description">
+                        Average time properties stay listed before selling. 
+                        Indicates market demand and pricing pressure.
+                    </p>
+                    <div class="metric-formula">
+                        Low DOM (< 30 days) = Seller's Market<br>
+                        High DOM (> 90 days) = Buyer's Market
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Months of Inventory</h3>
+                    <p class="metric-description">
+                        Time it would take to sell all current listings at current sales pace. 
+                        Measures supply vs. demand balance.
+                    </p>
+                    <div class="metric-formula">
+                        < 3 months = Seller's Market<br>
+                        3-6 months = Balanced Market<br>
+                        > 6 months = Buyer's Market
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Price per Square Foot</h3>
+                    <p class="metric-description">
+                        Average price per square foot for properties in the area. 
+                        Helps compare property values across different sizes.
+                    </p>
+                    <div class="metric-formula">
+                        $/sq ft = Sale Price ÷ Square Footage
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Rent-to-Price Ratio</h3>
+                    <p class="metric-description">
+                        Annual rent divided by property price. 
+                        Indicates rental market strength and investment potential.
+                    </p>
+                    <div class="metric-formula">
+                        Ratio = (Annual Rent ÷ Property Price) × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Vacancy Rate</h3>
+                    <p class="metric-description">
+                        Percentage of rental properties that are vacant. 
+                        Indicates rental market demand and pricing power.
+                    </p>
+                    <div class="metric-formula">
+                        Vacancy Rate = (Vacant Units ÷ Total Units) × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Cap Rate Trends</h3>
+                    <p class="metric-description">
+                        Changes in capitalization rates over time. 
+                        Indicates market sentiment and pricing trends.
+                    </p>
+                    <div class="metric-formula">
+                        Falling Cap Rates = Rising Values<br>
+                        Rising Cap Rates = Falling Values
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Research Methods -->
+        <div class="lesson-section">
+            <h2 class="section-title">Comprehensive Market Research Methods</h2>
+
+            <p class="content-text">
+                Effective market analysis requires multiple research methods to gather comprehensive 
+                data and insights. Here are proven research methodologies used by successful investors.
+            </p>
+
+            <div class="research-method">
+                <h3>1. MLS Data Analysis</h3>
+                <p><strong>What to Research:</strong></p>
+                <ul>
+                    <li>Recent sales prices and trends</li>
+                    <li>Days on market for sold properties</li>
+                    <li>Price per square foot comparisons</li>
+                    <li>Inventory levels and absorption rates</li>
+                    <li>Property condition and features</li>
+                </ul>
+                <p><strong>How to Use:</strong> Create spreadsheets to track trends, compare similar 
+                properties, and identify pricing patterns in your target areas.</p>
+            </div>
+
+            <div class="research-method">
+                <h3>2. Economic Indicators</h3>
+                <p><strong>Key Metrics to Track:</strong></p>
+                <ul>
+                    <li>Employment growth and job creation</li>
+                    <li>Population growth and migration patterns</li>
+                    <li>Income levels and household formation</li>
+                    <li>Interest rates and lending environment</li>
+                    <li>Local business expansion and closures</li>
+                </ul>
+                <p><strong>Sources:</strong> Bureau of Labor Statistics, Census Bureau, Federal Reserve, 
+                local economic development agencies.</p>
+            </div>
+
+            <div class="research-method">
+                <h3>3. Demographic Analysis</h3>
+                <p><strong>Important Demographics:</strong></p>
+                <ul>
+                    <li>Age distribution and household composition</li>
+                    <li>Education levels and income distribution</li>
+                    <li>Family size and housing preferences</li>
+                    <li>Lifestyle patterns and commuting habits</li>
+                    <li>Cultural and ethnic diversity</li>
+                </ul>
+                <p><strong>Impact:</strong> Demographics drive housing demand and rental preferences, 
+                directly affecting property values and cash flow potential.</p>
+            </div>
+
+            <div class="research-method">
+                <h3>4. Supply and Demand Analysis</h3>
+                <p><strong>Supply Factors:</strong></p>
+                <ul>
+                    <li>New construction permits and completions</li>
+                    <li>Land availability and zoning changes</li>
+                    <li>Development pipeline and future projects</li>
+                    <li>Property conversion trends (rental to condo, etc.)</li>
+                </ul>
+                <p><strong>Demand Factors:</strong></p>
+                <ul>
+                    <li>Population growth and household formation</li>
+                    <li>Employment growth and wage increases</li>
+                    <li>Migration patterns and lifestyle changes</li>
+                    <li>Interest rates and financing availability</li>
+                </ul>
+            </div>
+
+            <div class="research-method">
+                <h3>5. Local Market Intelligence</h3>
+                <p><strong>Networking Sources:</strong></p>
+                <ul>
+                    <li>Real estate agents and brokers</li>
+                    <li>Property managers and landlords</li>
+                    <li>Local contractors and service providers</li>
+                    <li>City planners and government officials</li>
+                    <li>Other investors and investment groups</li>
+                </ul>
+                <p><strong>Value:</strong> Local professionals often have insights that aren't 
+                reflected in public data, including upcoming developments and market sentiment.</p>
+            </div>
+        </div>
+
+        <!-- Market Analysis Framework -->
+        <div class="lesson-section">
+            <h2 class="section-title">Step-by-Step Market Analysis Framework</h2>
+
+            <p class="content-text">
+                Use this systematic framework to analyze any real estate market. This approach ensures 
+                you don't miss critical factors and provides a structured way to evaluate opportunities.
+            </p>
+
+            <div class="step-list">
+                <li><strong>Step 1: Define Your Market Area</strong> - Clearly define the geographic boundaries of your target market. Consider factors like school districts, zip codes, neighborhoods, or specific property types.</li>
+                <li><strong>Step 2: Gather Historical Data</strong> - Collect 3-5 years of sales data, rental rates, inventory levels, and days on market to identify trends and patterns.</li>
+                <li><strong>Step 3: Analyze Current Conditions</strong> - Evaluate current market indicators including active listings, recent sales, pending sales, and market absorption rates.</li>
+                <li><strong>Step 4: Research Economic Fundamentals</strong> - Examine employment trends, population growth, income levels, and local economic development plans.</li>
+                <li><strong>Step 5: Evaluate Supply Pipeline</strong> - Research new construction, development projects, and potential supply changes that could affect the market.</li>
+                <li><strong>Step 6: Assess Demand Drivers</strong> - Analyze factors driving demand including demographics, lifestyle changes, and economic growth.</li>
+                <li><strong>Step 7: Identify Market Cycle Position</strong> - Determine where the market is in the real estate cycle and what this means for investment timing.</li>
+                <li><strong>Step 8: Compare to Alternative Markets</strong> - Benchmark your target market against other potential investment areas to ensure optimal allocation.</li>
+                <li><strong>Step 9: Project Future Trends</strong> - Based on your analysis, project likely market direction and timing for investment decisions.</li>
+                <li><strong>Step 10: Develop Investment Strategy</strong> - Create a market-specific investment strategy that aligns with your analysis and goals.</li>
+            </div>
+
+            <div class="calculation-box">
+                <h3>Market Analysis Checklist</h3>
+                <p><strong>Data Collection:</strong></p>
+                <ul>
+                    <li>✓ Recent sales data (last 6-12 months)</li>
+                    <li>✓ Current active listings</li>
+                    <li>✓ Days on market trends</li>
+                    <li>✓ Price per square foot analysis</li>
+                    <li>✓ Rental rate data</li>
+                    <li>✓ Vacancy rates</li>
+                    <li>✓ Employment statistics</li>
+                    <li>✓ Population growth data</li>
+                    <li>✓ New construction permits</li>
+                    <li>✓ Interest rate environment</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Market Timing Strategies -->
+        <div class="lesson-section">
+            <h2 class="section-title">Market Timing and Investment Strategies</h2>
+
+            <p class="content-text">
+                Successful market timing requires understanding when to buy, when to sell, and when to hold. 
+                Different market conditions require different investment strategies.
+            </p>
+
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Market Condition</th>
+                            <th>Key Indicators</th>
+                            <th>Investment Strategy</th>
+                            <th>Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Buyer's Market</td>
+                            <td>High inventory, long DOM, falling prices</td>
+                            <td>Aggressive buying, focus on cash flow, negotiate hard</td>
+                            <td>Low-Medium</td>
+                        </tr>
+                        <tr>
+                            <td>Balanced Market</td>
+                            <td>Moderate inventory, stable prices, normal DOM</td>
+                            <td>Selective buying, value-add opportunities, moderate leverage</td>
+                            <td>Medium</td>
+                        </tr>
+                        <tr>
+                            <td>Seller's Market</td>
+                            <td>Low inventory, short DOM, rising prices</td>
+                            <td>Conservative buying, focus on appreciation, minimal leverage</td>
+                            <td>Medium-High</td>
+                        </tr>
+                        <tr>
+                            <td>Peak Market</td>
+                            <td>Very low inventory, bidding wars, high prices</td>
+                            <td>Hold existing properties, avoid new purchases, consider selling</td>
+                            <td>High</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Market Timing Principles:</strong>
+                <ul>
+                    <li><strong>Buy Low, Sell High:</strong> The most basic principle—buy during market downturns and sell during peaks</li>
+                    <li><strong>Contrarian Investing:</strong> Go against the crowd when market sentiment is extreme</li>
+                    <li><strong>Dollar-Cost Averaging:</strong> Invest consistently over time rather than trying to time the perfect moment</li>
+                    <li><strong>Long-Term Perspective:</strong> Focus on 5-10 year cycles rather than short-term fluctuations</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Common Market Analysis Mistakes -->
+        <div class="lesson-section">
+            <h2 class="section-title">Common Market Analysis Mistakes</h2>
+
+            <div class="warning-box">
+                <h3>Mistakes to Avoid:</h3>
+                <ul>
+                    <li><strong>Confirmation Bias:</strong> Only seeking data that confirms your desired outcome</li>
+                    <li><strong>Short-Term Focus:</strong> Making decisions based on recent trends without considering long-term cycles</li>
+                    <li><strong>Ignoring Local Factors:</strong> Relying too heavily on national trends without understanding local dynamics</li>
+                    <li><strong>Overlooking Supply Pipeline:</strong> Not considering future supply that could affect demand</li>
+                    <li><strong>Emotional Decision Making:</strong> Letting fear or greed drive investment decisions instead of data</li>
+                    <li><strong>Insufficient Data:</strong> Making decisions based on limited or outdated information</li>
+                    <li><strong>Ignoring Economic Fundamentals:</strong> Focusing only on real estate data without considering broader economic factors</li>
+                </ul>
+            </div>
+
+            <div class="success-box">
+                <h3>Best Practices:</h3>
+                <ul>
+                    <li><strong>Comprehensive Research:</strong> Use multiple data sources and research methods</li>
+                    <li><strong>Objective Analysis:</strong> Base decisions on data, not emotions or market sentiment</li>
+                    <li><strong>Long-Term Perspective:</strong> Focus on sustainable trends rather than short-term fluctuations</li>
+                    <li><strong>Local Expertise:</strong> Develop deep knowledge of your target markets</li>
+                    <li><strong>Regular Monitoring:</strong> Continuously track market indicators and adjust strategies</li>
+                    <li><strong>Diversification:</strong> Spread investments across different markets and property types</li>
+                    <li><strong>Professional Networks:</strong> Build relationships with local market experts</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Advanced Market Analysis -->
+        <div class="lesson-section">
+            <h2 class="section-title">Advanced Market Analysis Techniques</h2>
+
+            <h3 class="section-subtitle">1. Comparative Market Analysis (CMA)</h3>
+            <p class="content-text">
+                A CMA compares your target property to similar properties that have recently sold, 
+                are currently listed, or failed to sell. This provides a realistic price range.
+            </p>
+
+            <div class="example-box">
+                <h3>CMA Example</h3>
+                <p><strong>Target Property:</strong> 3BR/2BA, 1,500 sq ft, built 2010</p>
+                <p><strong>Recent Sales:</strong></p>
+                <ul>
+                    <li>Similar property sold 2 months ago: $350,000</li>
+                    <li>Similar property sold 4 months ago: $340,000</li>
+                    <li>Similar property sold 6 months ago: $330,000</li>
+                </ul>
+                <p><strong>Current Listings:</strong></p>
+                <ul>
+                    <li>Similar property listed: $365,000</li>
+                    <li>Similar property listed: $355,000</li>
+                </ul>
+                <p><strong>Market Value Estimate:</strong> $345,000 - $355,000</p>
+            </div>
+
+            <h3 class="section-subtitle">2. Regression Analysis</h3>
+            <p class="content-text">
+                Statistical analysis that identifies relationships between property characteristics 
+                and sale prices to predict property values.
+            </p>
+
+            <h3 class="section-subtitle">3. Absorption Rate Analysis</h3>
+            <p class="content-text">
+                Measures how quickly properties sell in a market, indicating supply and demand balance.
+            </p>
+
+            <div class="formula">
+                Absorption Rate = Number of Properties Sold ÷ Time Period
+            </div>
+
+            <h3 class="section-subtitle">4. Price Trend Analysis</h3>
+            <p class="content-text">
+                Tracks price movements over time to identify trends, cycles, and potential turning points.
+            </p>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="lesson-section">
+            <h2 class="section-title">Conclusion</h2>
+
+            <p class="content-text">
+                Market analysis is the foundation of successful real estate investing. By understanding 
+                market cycles, tracking key indicators, and using systematic research methods, you can 
+                make informed investment decisions that maximize returns and minimize risks.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Key Takeaways:</strong>
+                <ul>
+                    <li>Market analysis is essential for informed investment decisions</li>
+                    <li>Real estate markets move in predictable cycles</li>
+                    <li>Track multiple indicators for comprehensive market understanding</li>
+                    <li>Use systematic research methods to gather reliable data</li>
+                    <li>Time your investments with market cycles for optimal returns</li>
+                    <li>Avoid common mistakes like confirmation bias and emotional decision making</li>
+                    <li>Develop local market expertise and professional networks</li>
+                </ul>
+            </div>
+
+            <p class="content-text">
+                Remember, successful real estate investing is about making informed decisions based on 
+                thorough market analysis. The time you spend researching markets will directly impact 
+                your investment returns and long-term success.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %} 

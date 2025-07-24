@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Plan - HandMeHomes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .pricing-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4rem 0;
+        }
+        
+        .plan-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .plan-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        .plan-card.popular {
+            border-color: #28a745;
+            transform: scale(1.05);
+        }
+        
+        .plan-card.popular::before {
+            content: "Most Popular";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: #28a745;
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .plan-card.popular .card-body {
+            padding-top: 3rem;
+        }
+        
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .plan-price .currency {
+            font-size: 1.2rem;
+            vertical-align: top;
+        }
+        
+        .plan-price .period {
+            font-size: 1rem;
+            color: #6c757d;
+            font-weight: normal;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list li i {
+            color: #28a745;
+            margin-right: 10px;
+            width: 16px;
+        }
+        
+        .feature-unavailable {
+            color: #6c757d;
+        }
+        
+        .feature-unavailable i {
+            color: #dc3545;
+        }
+        
+        .btn-plan {
+            padding: 12px 30px;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .btn-plan-free {
+            background: #f8f9fa;
+            border: 2px solid #28a745;
+            color: #28a745;
+        }
+        
+        .btn-plan-free:hover {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-plan-starter {
+            background: #28a745;
+            border: 2px solid #28a745;
+            color: white;
+        }
+        
+        .btn-plan-pro {
+            background: #007bff;
+            border: 2px solid #007bff;
+            color: white;
+        }
+        
+        .btn-plan-enterprise {
+            background: #6f42c1;
+            border: 2px solid #6f42c1;
+            color: white;
+        }
+        
+        .current-plan {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #17a2b8;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .value-proposition {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .savings-badge {
+            background: #dc3545;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .feature-tooltip {
+            cursor: help;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+        }
+        
+        .testimonials {
+            background: #f8f9fa;
+            padding: 3rem 0;
+        }
+        
+        .testimonial-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .faq-section {
+            padding: 3rem 0;
+        }
+        
+        .comparison-table {
+            margin-top: 3rem;
+        }
+        
+        @media (max-width: 768px) {
+            .plan-card.popular {
+                transform: none;
+            }
+            
+            .pricing-hero {
+                padding: 2rem 0;
+            }
+            
+            .plan-price {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="pricing-hero">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-4 fw-bold mb-4">Choose Your Investment Plan</h1>
+                    <p class="lead mb-4">
+                        Start analyzing properties like a pro with our comprehensive real estate investment tools. 
+                        Choose the plan that fits your investment strategy.
+                    </p>
+                    {% if current_tier %}
+                    <div class="alert alert-info d-inline-block">
+                        <i class="fas fa-info-circle me-2"></i>
+                        You're currently on the <strong>{{ current_tier.title() }}</strong> plan
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Plans -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row g-4">
+                {% for plan in plans %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card plan-card {% if plan.popular %}popular{% endif %}">
+                        {% if current_tier == plan.tier_id %}
+                        <div class="current-plan">Current Plan</div>
+                        {% endif %}
+                        
+                        <div class="card-body text-center">
+                            <h3 class="card-title">{{ plan.name }}</h3>
+                            <p class="text-muted mb-4">{{ plan.marketing_subtitle or plan.description }}</p>
+                            
+                            <!-- Plan Price -->
+                            <div class="plan-price mb-4">
+                                {% if plan.price == 0 %}
+                                <span>Free</span>
+                                {% else %}
+                                <span class="currency">$</span>{{ "%.2f"|format(plan.price) }}
+                                <span class="period">/month</span>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Value Proposition -->
+                            {% if plan.value_analysis %}
+                            <div class="value-proposition">
+                                <small class="text-muted">
+                                    <strong>{{ plan.searches_per_month }}</strong> searches/month<br>
+                                    {% if plan.value_analysis.potential_savings > 0 %}
+                                    <span class="savings-badge">Save ${{ "%.0f"|format(plan.value_analysis.potential_savings) }}/month</span>
+                                    {% endif %}
+                                </small>
+                            </div>
+                            {% endif %}
+                            
+                            <!-- Features List -->
+                            <ul class="feature-list mb-4">
+                                <li>
+                                    <i class="fas fa-check"></i>
+                                    <strong>{{ plan.searches_per_month }}</strong> property searches/month
+                                </li>
+                                
+                                {% if plan.tier_id == 'free' %}
+                                <li><i class="fas fa-check"></i> Basic property information</li>
+                                <li><i class="fas fa-check"></i> Rent estimate</li>
+                                <li class="feature-unavailable"><i class="fas fa-times"></i> Cash flow analysis</li>
+                                <li class="feature-unavailable"><i class="fas fa-times"></i> AI insights</li>
+                                <li class="feature-unavailable"><i class="fas fa-times"></i> Advanced projections</li>
+                                {% endif %}
+                                
+                                {% if plan.tier_id == 'starter' %}
+                                <li><i class="fas fa-check"></i> Everything in Free</li>
+                                <li><i class="fas fa-check"></i> Cash flow analysis</li>
+                                <li><i class="fas fa-check"></i> Expense breakdown</li>
+                                <li><i class="fas fa-check"></i> Basic projections (5 years)</li>
+                                <li><i class="fas fa-check"></i> Investment metrics</li>
+                                <li class="feature-unavailable"><i class="fas fa-times"></i> AI market insights</li>
+                                <li class="feature-unavailable"><i class="fas fa-times"></i> 30-year projections</li>
+                                {% endif %}
+                                
+                                {% if plan.tier_id == 'pro' %}
+                                <li><i class="fas fa-check"></i> Everything in Starter</li>
+                                <li><i class="fas fa-check"></i> <strong>1 zip search/month</strong></li>
+                                <li><i class="fas fa-check"></i> AI market insights</li>
+                                <li><i class="fas fa-check"></i> Advanced metrics (IRR, NPV)</li>
+                                <li><i class="fas fa-check"></i> 30-year projections</li>
+                                <li><i class="fas fa-check"></i> Sensitivity analysis</li>
+                                <li><i class="fas fa-check"></i> Risk assessment</li>
+                                {% endif %}
+                                
+                                {% if plan.tier_id == 'enterprise' %}
+                                <li><i class="fas fa-check"></i> Everything in Pro</li>
+                                <li><i class="fas fa-check"></i> <strong>{{ plan.max_team_members or 10 }} team members</strong></li>
+                                <li><i class="fas fa-check"></i> <strong>3 zip searches/month</strong></li>
+                                <li><i class="fas fa-check"></i> API access</li>
+                                <li><i class="fas fa-check"></i> Priority support</li>
+                                <li><i class="fas fa-check"></i> Custom reports</li>
+                                <li><i class="fas fa-check"></i> White-label options</li>
+                                {% endif %}
+                            </ul>
+                            
+                            <!-- CTA Button -->
+                            {% if current_tier == plan.tier_id %}
+                            <button class="btn btn-secondary btn-plan" disabled>Current Plan</button>
+                            {% elif plan.tier_id == 'free' %}
+                            <a href="{{ url_for('subscription.dashboard') }}" class="btn btn-plan-free btn-plan">
+                                {{ plan.cta or 'Current Plan' }}
+                            </a>
+                            {% elif plan.tier_id == 'enterprise' %}
+                            <a href="mailto:sales@handmehomes.com" class="btn btn-plan-enterprise btn-plan">
+                                {{ plan.cta or 'Contact Sales' }}
+                            </a>
+                            {% else %}
+                            <a href="{{ url_for('subscription.upgrade_to_plan', plan_id=plan.tier_id) }}" 
+                               class="btn btn-plan-{{ plan.tier_id }} btn-plan">
+                                {{ plan.cta or 'Upgrade Now' }}
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Plan Comparison Link -->
+            <div class="text-center mt-5">
+                <a href="{{ url_for('subscription.compare_plans') }}" class="btn btn-outline-primary btn-lg">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Compare All Features
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="testimonials">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center mb-5">
+                    <h2 class="display-5 fw-bold">What Our Investors Say</h2>
+                    <p class="lead text-muted">Join thousands of successful real estate investors</p>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-lg-4">
+                    <div class="testimonial-card">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">
+                            "HandMeHomes helped me analyze 50+ properties before finding my first rental. 
+                            The cash flow analysis saved me from a bad deal!"
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h6 class="mb-0">Sarah Johnson</h6>
+                                <small class="text-muted">Real Estate Investor</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="testimonial-card">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">
+                            "The AI insights are game-changing. I can spot market trends and opportunities 
+                            that I would have missed otherwise."
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h6 class="mb-0">Mike Chen</h6>
+                                <small class="text-muted">Professional Flipper</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4">
+                    <div class="testimonial-card">
+                        <div class="mb-3">
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                            <i class="fas fa-star text-warning"></i>
+                        </div>
+                        <p class="mb-3">
+                            "As a real estate agent, I use HandMeHomes to provide detailed investment 
+                            analysis to my clients. It's become essential to my business."
+                        </p>
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h6 class="mb-0">Lisa Rodriguez</h6>
+                                <small class="text-muted">Licensed Realtor</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <h2 class="text-center mb-5">Frequently Asked Questions</h2>
+                    
+                    <div class="accordion" id="faqAccordion">
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#faq1">
+                                    Can I change my plan at any time?
+                                </button>
+                            </h2>
+                            <div id="faq1" class="accordion-collapse collapse show" 
+                                 data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Yes! You can upgrade or downgrade your plan at any time. Upgrades take effect 
+                                    immediately, while downgrades take effect at the end of your current billing cycle.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#faq2">
+                                    What happens if I go over my search limit?
+                                </button>
+                            </h2>
+                            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    If you exceed your monthly search limit, you can either upgrade your plan or 
+                                    purchase additional searches at $1 each. We'll notify you before you reach your limit.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#faq3">
+                                    Do you offer refunds?
+                                </button>
+                            </h2>
+                            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    We offer a 30-day money-back guarantee on all paid plans. If you're not satisfied 
+                                    within the first 30 days, contact us for a full refund.
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" 
+                                        data-bs-target="#faq4">
+                                    How accurate are the property analyses?
+                                </button>
+                            </h2>
+                            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                                <div class="accordion-body">
+                                    Our analyses use the latest market data and proven investment formulas. While we 
+                                    strive for accuracy, all investments carry risk and you should always do your own 
+                                    due diligence before making investment decisions.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trust Indicators -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-lg-3 col-6 mb-4">
+                    <div class="h2 fw-bold text-primary">50,000+</div>
+                    <div class="text-muted">Properties Analyzed</div>
+                </div>
+                <div class="col-lg-3 col-6 mb-4">
+                    <div class="h2 fw-bold text-primary">2,500+</div>
+                    <div class="text-muted">Active Investors</div>
+                </div>
+                <div class="col-lg-3 col-6 mb-4">
+                    <div class="h2 fw-bold text-primary">$250M+</div>
+                    <div class="text-muted">Deals Analyzed</div>
+                </div>
+                <div class="col-lg-3 col-6 mb-4">
+                    <div class="h2 fw-bold text-primary">4.9/5</div>
+                    <div class="text-muted">User Rating</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-4">Ready to Start Investing Like a Pro?</h2>
+                    <p class="lead mb-4">
+                        Join thousands of successful real estate investors who use HandMeHomes 
+                        to find and analyze profitable properties.
+                    </p>
+                    
+                    {% if not current_user.is_authenticated %}
+                    <a href="{{ url_for('register') }}" class="btn btn-success btn-lg me-3">
+                        <i class="fas fa-rocket me-2"></i>
+                        Start Free Trial
+                    </a>
+                    <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">
+                        Sign In
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Go to Dashboard
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // Track plan view events
+        document.addEventListener('DOMContentLoaded', function() {
+            // Track which plans users view
+            const planCards = document.querySelectorAll('.plan-card');
+            planCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    const planName = this.querySelector('.card-title').textContent;
+                    // Analytics tracking would go here
+                    console.log('Viewed plan:', planName);
+                });
+            });
+            
+            // Track CTA clicks
+            const ctaButtons = document.querySelectorAll('.btn-plan');
+            ctaButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const planName = this.closest('.plan-card').querySelector('.card-title').textContent;
+                    // Analytics tracking would go here
+                    console.log('Clicked CTA for plan:', planName);
+                });
+            });
+        });
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+    </script>
+</body>
+</html>

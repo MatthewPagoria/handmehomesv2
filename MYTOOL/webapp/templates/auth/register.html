@@ -1,0 +1,190 @@
+{% extends "auth/base_auth.html" %}
+
+{% block title %}HandMeHomes - Create Account{% endblock %}
+
+{% block auth_title %}Create Account{% endblock %}
+
+{% block content %}
+<form method="post" action="{{ url_for('auth.register') }}" style="width: 100%;">
+    {{ form.hidden_tag() }}
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.username.id }}" class="corporate-label">
+            <i class="fas fa-user" style="margin-right: var(--space-xs);"></i>
+            Username
+        </label>
+        {{ form.username(class="form-control", placeholder="Choose a username", id=form.username.id) }}
+        {% for error in form.username.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.email.id }}" class="corporate-label">
+            <i class="fas fa-envelope" style="margin-right: var(--space-xs);"></i>
+            Email Address
+        </label>
+        {{ form.email(class="form-control", placeholder="Enter your email address", id=form.email.id) }}
+        {% for error in form.email.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-md);">
+        <div class="corporate-form-group">
+            <label for="{{ form.first_name.id }}" class="corporate-label">
+                <i class="fas fa-user-tie" style="margin-right: var(--space-xs);"></i>
+                First Name
+            </label>
+            {{ form.first_name(class="form-control", placeholder="First name", id=form.first_name.id) }}
+            {% for error in form.first_name.errors %}
+                <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                    <i class="fas fa-exclamation-circle"></i> {{ error }}
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="corporate-form-group">
+            <label for="{{ form.last_name.id }}" class="corporate-label">
+                <i class="fas fa-user-tie" style="margin-right: var(--space-xs);"></i>
+                Last Name
+            </label>
+            {{ form.last_name(class="form-control", placeholder="Last name", id=form.last_name.id) }}
+            {% for error in form.last_name.errors %}
+                <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                    <i class="fas fa-exclamation-circle"></i> {{ error }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.password.id }}" class="corporate-label">
+            <i class="fas fa-lock" style="margin-right: var(--space-xs);"></i>
+            Password
+        </label>
+        {{ form.password(class="form-control", placeholder="Create a secure password (min. 8 characters)", id=form.password.id) }}
+        {% for error in form.password.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+        <div style="font-size: 0.8rem; color: var(--corporate-gray); margin-top: var(--space-xs);">
+            <i class="fas fa-info-circle"></i> Minimum 8 characters with letters and numbers
+        </div>
+    </div>
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.password2.id }}" class="corporate-label">
+            <i class="fas fa-check-double" style="margin-right: var(--space-xs);"></i>
+            Confirm Password
+        </label>
+        {{ form.password2(class="form-control", placeholder="Confirm your password", id=form.password2.id) }}
+        {% for error in form.password2.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div style="background: var(--corporate-cream); padding: var(--space-md); border-radius: var(--radius-medium); margin: var(--space-lg) 0; border-left: 4px solid var(--corporate-accent);">
+        <div style="display: flex; align-items: flex-start; gap: var(--space-sm);">
+            <i class="fas fa-shield-check" style="color: var(--corporate-accent); margin-top: 2px; font-size: 1.1rem;"></i>
+            <div>
+                <h6 style="margin: 0 0 var(--space-xs) 0; color: var(--corporate-navy); font-size: 0.9rem; font-weight: 600;">Secure & Private</h6>
+                <p style="margin: 0; font-size: 0.8rem; color: var(--corporate-dark-gray); line-height: 1.4;">
+                    Your data is protected with bank-grade encryption and enterprise security protocols.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="corporate-form-group">
+        {{ form.submit(class="btn-primary", style="padding: var(--space-md) var(--space-xl); font-size: 1.1rem; font-weight: 600;") }}
+    </div>
+</form>
+
+<div class="corporate-form-links">
+    <div style="text-align: center; margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--corporate-silver);">
+        <p style="margin: 0; color: var(--corporate-dark-gray);">
+            Already have an account? 
+            <a href="{{ url_for('auth.login') }}" style="color: var(--corporate-accent); text-decoration: none; font-weight: 600;">
+                <i class="fas fa-sign-in-alt" style="margin-right: var(--space-xs);"></i>
+                Sign In
+            </a>
+        </p>
+        <p style="margin: var(--space-sm) 0 0; font-size: 0.85rem; color: var(--corporate-gray);">
+            By creating an account, you agree to our terms of service and privacy policy.
+        </p>
+    </div>
+</div>
+
+<style>
+.corporate-form-group {
+    margin-bottom: var(--space-lg);
+}
+
+.form-control {
+    transition: var(--transition-medium);
+}
+
+.form-control:focus {
+    transform: translateY(-1px);
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1), var(--corporate-shadow-small);
+}
+
+/* Professional password strength indicator */
+.form-control[type="password"]:focus + .password-strength {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.password-strength {
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: var(--transition-medium);
+    margin-top: var(--space-xs);
+}
+
+/* Responsive grid for mobile */
+@media (max-width: 480px) {
+    div[style*="grid-template-columns"] {
+        display: block !important;
+    }
+    
+    div[style*="grid-template-columns"] .corporate-form-group {
+        margin-bottom: var(--space-md);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Professional password validation feedback
+    const passwordInput = document.getElementById('{{ form.password.id }}');
+    const confirmPasswordInput = document.getElementById('{{ form.password2.id }}');
+    
+    if (passwordInput && confirmPasswordInput) {
+        confirmPasswordInput.addEventListener('input', function() {
+            if (this.value && passwordInput.value !== this.value) {
+                this.style.borderColor = 'var(--corporate-danger)';
+            } else {
+                this.style.borderColor = 'var(--corporate-silver)';
+            }
+        });
+        
+        passwordInput.addEventListener('input', function() {
+            if (confirmPasswordInput.value && this.value !== confirmPasswordInput.value) {
+                confirmPasswordInput.style.borderColor = 'var(--corporate-danger)';
+            } else if (confirmPasswordInput.value) {
+                confirmPasswordInput.style.borderColor = 'var(--corporate-success)';
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

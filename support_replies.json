@@ -1,0 +1,20 @@
+{
+  "90406da1-ffcd-4b0d-a71e-96b2e7e16f08": {
+    "reply_id": "90406da1-ffcd-4b0d-a71e-96b2e7e16f08",
+    "message_id": "bd1a736d-5164-4bef-a482-0385f962fa39",
+    "author_email": "matt_pagoria1@baylor.edu",
+    "body": "looking into the matter",
+    "created_at": "2025-07-12T20:59:19.401530",
+    "is_admin": true,
+    "is_internal": false
+  },
+  "8ec92d92-035a-4089-9d7f-637433a841fb": {
+    "reply_id": "8ec92d92-035a-4089-9d7f-637433a841fb",
+    "message_id": "bd1a736d-5164-4bef-a482-0385f962fa39",
+    "author_email": "matthewpagoria1@gmail.com",
+    "body": "okay thank you",
+    "created_at": "2025-07-12T20:59:51.618356",
+    "is_admin": false,
+    "is_internal": false
+  }
+}

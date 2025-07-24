@@ -1,0 +1,576 @@
+/* ============================================================================
+   SUBSCRIPTION FEATURE GATING STYLES
+   ============================================================================ */
+
+/* Main locked content container */
+.feature-locked {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.feature-locked:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.2);
+}
+
+/* Blur effect for locked content */
+.feature-locked .locked-content {
+    filter: blur(4px);
+    opacity: 0.6;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* Lock overlay */
+.feature-lock-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    z-index: 10;
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.feature-lock-overlay:hover {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+}
+
+/* Lock icon */
+.lock-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    animation: lockPulse 2s infinite;
+}
+
+@keyframes lockPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+/* Search lock icon */
+.search-lock-icon {
+    position: absolute;
+    top: 50%;
+    right: 80px;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.9);
+    color: #667eea;
+    padding: 8px;
+    border-radius: 50%;
+    font-size: 14px;
+    z-index: 1000;
+    cursor: help;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    animation: lockPulse 2s infinite;
+    transition: all 0.3s ease;
+    border: 2px solid #667eea;
+}
+
+.search-lock-icon:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-50%) scale(1.1);
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+}
+
+/* Search container locked state */
+.search-container.locked {
+    position: relative;
+    pointer-events: auto; /* Allow interaction with lock icon */
+    cursor: help !important;
+}
+
+.search-container.locked::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    z-index: 10;
+    pointer-events: none;
+}
+
+.search-container.locked input,
+.search-container.locked button {
+    opacity: 0.6;
+    cursor: not-allowed !important;
+    pointer-events: none;
+}
+
+.search-container.locked input:disabled {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #333;
+    filter: none !important;
+    border: 2px dashed #ccc;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 12px 15px;
+    width: 100%;
+    box-sizing: border-box;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    min-width: 0;
+}
+
+.search-container.locked button:disabled {
+    background: rgba(102, 126, 234, 0.4) !important;
+    cursor: not-allowed !important;
+    filter: none !important;
+    border: 2px dashed #ccc;
+}
+
+/* Enhanced tooltip for locked search container */
+.search-container.locked:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+    z-index: 1001;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+.search-container.locked:hover::before {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-bottom-color: rgba(0, 0, 0, 0.9);
+    z-index: 1001;
+    pointer-events: none;
+}
+
+/* Tooltip enhancement for mobile */
+@media (max-width: 768px) {
+    .search-container.locked:hover::after {
+        bottom: -60px;
+        font-size: 12px;
+        padding: 10px 14px;
+        max-width: 280px;
+        white-space: normal;
+        text-align: center;
+    }
+}
+
+/* Lock overlay text */
+.lock-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.lock-description {
+    font-size: 0.9rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.9;
+    line-height: 1.4;
+}
+
+/* Upgrade button */
+.upgrade-btn {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    padding: 0.75rem 1.5rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.upgrade-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.8);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    color: white;
+    text-decoration: none;
+}
+
+/* Main search bar locking */
+.search-container.locked {
+    position: relative;
+    pointer-events: none;
+}
+
+.search-container.locked input,
+.search-container.locked button {
+    filter: blur(2px);
+    opacity: 0.7;
+}
+
+.search-lock-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.95) 0%, rgba(118, 75, 162, 0.95) 100%);
+    color: white;
+    padding: 2rem 3rem;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(20px);
+    z-index: 1000;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.search-lock-overlay .lock-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.search-lock-overlay .lock-title {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.search-lock-overlay .lock-description {
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    max-width: 300px;
+}
+
+/* Results page locked sections */
+.results-section.locked {
+    position: relative;
+    border: 2px dashed rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.results-section.locked .section-content {
+    filter: blur(3px);
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+/* Compact lock overlay for smaller sections */
+.compact-lock-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.9) 0%, rgba(118, 75, 162, 0.9) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    text-align: center;
+    z-index: 10;
+    padding: 1rem;
+}
+
+.compact-lock-overlay .lock-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.compact-lock-overlay .lock-title {
+    font-size: 1rem;
+    margin-bottom: 0.25rem;
+}
+
+.compact-lock-overlay .lock-description {
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.compact-lock-overlay .upgrade-btn {
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+}
+
+/* Pricing tier highlight */
+.tier-highlight {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    border: 2px solid rgba(102, 126, 234, 0.3);
+    border-radius: 12px;
+    padding: 1rem;
+    margin: 1rem 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.tier-highlight::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: shimmer 2s infinite;
+}
+
+@keyframes shimmer {
+    0% { left: -100%; }
+    100% { left: 100%; }
+}
+
+.tier-highlight .tier-name {
+    font-weight: 700;
+    color: #667eea;
+    margin-bottom: 0.5rem;
+}
+
+.tier-highlight .tier-price {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #764ba2;
+}
+
+/* Modal for upgrade prompts */
+.upgrade-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 10000;
+    backdrop-filter: blur(5px);
+}
+
+.upgrade-modal.show {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: modalFadeIn 0.3s ease;
+}
+
+@keyframes modalFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.upgrade-modal-content {
+    background: white;
+    border-radius: 20px;
+    padding: 3rem;
+    max-width: 500px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    transform: translateY(-50px);
+    animation: modalSlideIn 0.3s ease forwards;
+}
+
+@keyframes modalSlideIn {
+    to { transform: translateY(0); }
+}
+
+.upgrade-modal-content .modal-icon {
+    font-size: 4rem;
+    color: #667eea;
+    margin-bottom: 1.5rem;
+}
+
+.upgrade-modal-content .modal-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 1rem;
+}
+
+.upgrade-modal-content .modal-description {
+    font-size: 1rem;
+    color: #6c757d;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+.upgrade-modal-content .modal-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.modal-btn {
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.modal-btn.primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.modal-btn.primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    color: white;
+    text-decoration: none;
+}
+
+.modal-btn.secondary {
+    background: transparent;
+    color: #6c757d;
+    border: 2px solid #e9ecef;
+}
+
+.modal-btn.secondary:hover {
+    background: #f8f9fa;
+    color: #495057;
+    text-decoration: none;
+}
+
+/* Usage indicator bars */
+.usage-indicator {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 1rem 0;
+    border-left: 4px solid #667eea;
+}
+
+.usage-bar {
+    width: 100%;
+    height: 8px;
+    background: #e9ecef;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 0.5rem 0;
+}
+
+.usage-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4CAF50 0%, #FFC107 70%, #f44336 100%);
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.usage-text {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+}
+
+/* Feature preview boxes */
+.feature-preview {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    padding: 1rem;
+    margin: 0.5rem 0;
+    position: relative;
+}
+
+.feature-preview::before {
+    content: '🔒';
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.feature-preview .preview-title {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.feature-preview .preview-description {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.75rem;
+}
+
+.feature-preview .preview-upgrade {
+    font-size: 0.8rem;
+    color: #667eea;
+    font-weight: 500;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .search-lock-overlay {
+        margin: 1rem;
+        padding: 1.5rem;
+    }
+    
+    .search-lock-overlay .lock-icon {
+        font-size: 2rem;
+    }
+    
+    .search-lock-overlay .lock-title {
+        font-size: 1.25rem;
+    }
+    
+    .upgrade-modal-content {
+        padding: 2rem;
+        margin: 1rem;
+    }
+    
+    .modal-actions {
+        flex-direction: column;
+    }
+    
+    .modal-btn {
+        width: 100%;
+    }
+}
+
+/* Loading states for locked features */
+.locked-loading {
+    animation: lockedPulse 1.5s infinite;
+}
+
+@keyframes lockedPulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0.3; }
+}
+
+/* Success animations for upgrades */
+.upgrade-success {
+    animation: upgradeSuccess 0.5s ease;
+}
+
+@keyframes upgradeSuccess {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+} 

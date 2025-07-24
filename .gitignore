@@ -1,0 +1,43 @@
+# Sensitive files - NEVER commit
+.env
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+Desktop.ini
+
+# Git backup (from repo migration)
+.git-backup/
+
+# Large unnecessary files
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Lock files that might cause conflicts
+*.lock
+user_accounts.json.lock
+*.log

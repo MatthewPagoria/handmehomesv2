@@ -1,0 +1,30 @@
+{
+  "dbdf15a8-c375-41e8-9de4-b0f78d29b79e": {
+    "message_id": "dbdf15a8-c375-41e8-9de4-b0f78d29b79e",
+    "user_email": "test@example.com",
+    "title": "Test Message",
+    "body": "This is a test message",
+    "created_at": "2025-07-12T20:31:53.492917",
+    "status": "open",
+    "priority": "medium",
+    "last_updated": "2025-07-12T20:31:53.492917",
+    "admin_assigned": null,
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": true
+  },
+  "6d5a1962-70bf-49c9-80f0-78d72cdea861": {
+    "message_id": "6d5a1962-70bf-49c9-80f0-78d72cdea861",
+    "user_email": "testuser@example.com",
+    "title": "Test",
+    "body": "Test body",
+    "created_at": "2025-07-12T20:32:37.393917",
+    "status": "open",
+    "priority": "medium",
+    "last_updated": "2025-07-12T20:32:37.393917",
+    "admin_assigned": null,
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": true
+  }
+}

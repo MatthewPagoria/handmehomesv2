@@ -1,0 +1,530 @@
+<!-- ============================================================================ -->
+<!-- BULLETPROOF TIER GATING SYSTEM - NO NESTED CALLS -->
+<!-- ============================================================================ -->
+
+<!-- MAIN FEATURE GATING MACRO - SIMPLE AND SAFE -->
+{% macro feature_gated_card(feature_name, content='') %}
+    {# Get user's current tier (fallback to 'free' if not set) #}
+    {% set current_tier = user_tier or 'free' %}
+    
+    {# Use the comprehensive feature mapping to check access #}
+    {% set has_access = should_gate_feature(current_tier, feature_name) == false %}
+    {% set required_tier = get_upgrade_tier(feature_name) %}
+    {% set tier_name = get_tier_name(required_tier) %}
+    
+    <!-- WRAPPER: Always position relative for overlay positioning -->
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="{{ feature_name }}" 
+         data-required-tier="{{ required_tier }}"
+         data-user-tier="{{ current_tier }}"
+         data-has-access="{{ 'true' if has_access else 'false' }}">
+        
+        <!-- CONTENT: Always render 100% of the card content -->
+        <div class="feature-content">
+            {% if caller %}
+            {{ caller() }}
+            {% else %}
+                <!-- Default content when no caller is provided -->
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> {{ feature_name.replace('_', ' ').title() }}</h3>
+                    <p>This feature is part of our {{ tier_name }} plan.</p>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- GATING OVERLAY: Only shown when user doesn't have access -->
+        {% if not has_access %}
+        <div class="feature-gate-overlay"
+             style="position: absolute; 
+                    top: 0; 
+                    left: 0; 
+                    right: 0; 
+                    bottom: 0; 
+                    backdrop-filter: blur(6px); 
+                    -webkit-backdrop-filter: blur(6px);
+                    background: rgba(255, 255, 255, 0.7); 
+                    pointer-events: auto; 
+                    z-index: 1000;
+                    display: flex; 
+                    align-items: center; 
+                    justify-content: center;
+                    border-radius: 8px;">
+            
+            <!-- UPGRADE PROMPT -->
+            <div class="upgrade-prompt"
+                 style="background: rgba(255, 255, 255, 0.96);
+                        border: 2px solid #e0e7ff;
+                        border-radius: 16px;
+                        padding: 32px;
+                        text-align: center;
+                        max-width: 380px;
+                        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+                        backdrop-filter: blur(10px);">
+                
+                <!-- LOCK ICON -->
+                <div style="font-size: 3.5rem; color: #6366f1; margin-bottom: 20px;">
+                    <i class="fas fa-lock"></i>
+                </div>
+                
+                <!-- FEATURE INFO -->
+                <h4 style="color: #1f2937; margin-bottom: 12px; font-weight: 700; font-size: 1.25rem;">
+                    🔒 {{ tier_name }} Feature
+                </h4>
+                
+                <p style="color: #6b7280; font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5;">
+                    {% set feature_descriptions = {
+                        'investment_metrics': 'Calculate your DSCR ratio to see if you qualify for investor loans, plus cap rate and GRM analysis that banks and investors use to evaluate deals. These professional metrics help you compare properties against industry standards and identify the most profitable opportunities.',
+                        'break_even_analysis': 'Discover exactly what rent you need to break even, achieve 5% ROI, or hit your 10% target return. This critical analysis shows you if current market rents can support your investment goals and helps you negotiate purchase prices accordingly.',
+                        'future_projections': 'Access detailed 5-10 year forecasting models based on comprehensive historical market analysis. This thorough projection system tracks equity accumulation through mortgage paydown and property appreciation with precision modeling used by institutional investors.',
+                        'rent_estimate': 'Get precise rental estimates based on comparable properties in your area, including detailed breakdowns by square footage and bedroom count. Access the actual comparable data that supports our rent estimates so you can confidently set competitive rental rates.',
+                        'ai_analysis': 'Get AI-powered risk assessment that analyzes market trends, neighborhood dynamics, and investment potential to score each property\'s likelihood of success. Our advanced algorithms evaluate hundreds of data points to provide personalized investment recommendations and identify potential red flags before you buy.',
+                        'market_analysis': 'Understand local market dynamics with detailed rent pressure analysis, value-add opportunity identification, and vacancy survival metrics. This comprehensive analysis reveals whether your target area is appreciating, stagnating, or declining, helping you time your investments for maximum returns.',
+                        'value_add_blueprints': 'Identify specific renovation and improvement opportunities that can boost property value and rental income. Our analysis reveals which upgrades provide the highest ROI and helps you prioritize improvements that maximize your investment returns.',
+                        'risk_assessment': 'Comprehensive risk analysis that evaluates market volatility, neighborhood trends, and property-specific factors to help you avoid costly mistakes. This analysis provides mitigation strategies and helps you build a more resilient real estate portfolio.',
+                        'detailed_analysis': 'Access comprehensive market value calculations using multiple appraisal methodologies including income, sales comparison, and cost approaches. Includes detailed tax analysis with depreciation schedules, cost segregation opportunities, and advanced valuation techniques that provide the most thorough property assessment available.',
+                        'buy_hold_projections': 'Access ultra-detailed 30-year projections with comprehensive year-by-year analysis, precise sale timing scenarios, and thorough performance modeling. This exhaustive analysis examines every aspect of property appreciation, mortgage amortization, and cash flow patterns with institutional-level detail.',
+                        'dscr_qualification': 'Determine your loan qualification status across different down payment scenarios for DSCR (Debt Service Coverage Ratio) loans. See exactly how much you need to put down to qualify for investor financing and plan your capital allocation accordingly.',
+                        'mortgage_analysis': 'Compare different loan terms, interest rates, and down payment scenarios to optimize your financing strategy. This analysis shows how different mortgage structures impact your returns and helps you choose the most profitable financing option.'
+                    } %}
+                    {{ feature_descriptions.get(feature_name, 'This feature provides advanced analysis capabilities to help you make better investment decisions.') }}
+                </p>
+                
+                <!-- UPGRADE BUTTON -->
+                <a href="/pricing?feature={{ feature_name }}&upgrade_to={{ required_tier }}" 
+                   class="upgrade-button"
+                   style="display: inline-block;
+                          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+                          color: white;
+                          padding: 14px 28px;
+                          text-decoration: none;
+                          border-radius: 10px;
+                          font-weight: 600;
+                          font-size: 0.95rem;
+                          transition: all 0.3s ease;
+                          margin-bottom: 16px;
+                          text-transform: capitalize;
+                          letter-spacing: 0.3px;">
+                    <i class="fas fa-arrow-up" style="margin-right: 8px;"></i>
+                    Upgrade to {{ tier_name }}
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+{% endmacro %}
+
+<!-- SIMPLE CARD MACROS - NO NESTED CALLS EVER -->
+{% macro investment_metrics_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="investment_metrics">
+        <div class="feature-content">
+            {% if caller %}
+                {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Investment Metrics</h3>
+                    <p>This feature is part of our Starter plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro ai_analysis_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="ai_analysis">
+        <div class="feature-content">
+            {% if caller %}
+                {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-brain"></i> AI Analysis</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro future_projections_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="future_projections">
+        <div class="feature-content">
+            {% if caller %}
+                {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-chart-area"></i> Future Projections</h3>
+                    <p>This feature is part of our Starter plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro property_overview_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="property_overview">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-home"></i> Property Overview</h3>
+                    <p>Available in all plans.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro property_photos_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="property_photos">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-images"></i> Property Photos</h3>
+                    <p>Available in all plans.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro financial_summary_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="financial_summary">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-calculator"></i> Financial Summary</h3>
+                    <p>Available in all plans.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro cash_flow_summary_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="cash_flow_summary">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-money-bill-wave"></i> Cash Flow Summary</h3>
+                    <p>Available in all plans.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro break_even_analysis_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="break_even_analysis">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-balance-scale"></i> Break Even Analysis</h3>
+                    <p>This feature is part of our Starter plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro rent_estimate_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="rent_estimate">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-home"></i> Rent Estimate</h3>
+                    <p>This feature is part of our Starter plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro market_analysis_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="market_analysis">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-chart-line"></i> Market Analysis</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro value_add_blueprints_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="value_add_blueprints">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-hammer"></i> Value Add Blueprints</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro risk_assessment_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="risk_assessment">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Risk Assessment</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro dscr_qualification_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="dscr_qualification">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-certificate"></i> DSCR Qualification</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro mortgage_analysis_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="mortgage_analysis">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-home"></i> Mortgage Analysis</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro detailed_analysis_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="detailed_analysis">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-search"></i> Detailed Analysis</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro raw_output_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="raw_output">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-code"></i> Raw Output</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+{% macro buy_hold_projections_card() %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="buy_hold_projections">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-chart-area"></i> Buy & Hold Projections</h3>
+                    <p>This feature is part of our Pro plan.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+<!-- BACKWARD COMPATIBILITY MACRO - CRITICAL FOR EXISTING TEMPLATES -->
+{% macro tier_restricted_card(feature_name, required_tier='starter') %}
+    <div class="feature-gated-wrapper" 
+         style="position: relative; width: 100%; height: auto;"
+         data-feature="{{ feature_name }}"
+         data-required-tier="{{ required_tier }}">
+        <div class="feature-content">
+            {% if caller %}
+        {{ caller() }}
+            {% else %}
+                <div class="card">
+                    <h3><i class="fas fa-lock"></i> {{ feature_name.replace('_', ' ').title() }}</h3>
+                    <p>This feature requires {{ required_tier.title() }} plan or higher.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endmacro %}
+
+<!-- TIER STATUS BADGE COMPONENT -->
+{% macro tier_status_badge(user_tier='free') %}
+    {% set tier_names = {'free': 'Free', 'starter': 'Starter', 'pro': 'Pro', 'admin': 'Admin'} %}
+    {% set tier_name = tier_names.get(user_tier, 'Free') %}
+    {% set badge_class = 'tier-badge-' + user_tier %}
+    
+    <span class="tier-badge {{ badge_class }}">
+        {% if user_tier == 'free' %}
+            <i class="fas fa-gift"></i>
+        {% elif user_tier == 'starter' %}
+            <i class="fas fa-rocket"></i>
+        {% elif user_tier == 'pro' %}
+            <i class="fas fa-crown"></i>
+        {% elif user_tier == 'admin' %}
+            <i class="fas fa-shield-alt"></i>
+        {% endif %}
+        {{ tier_name }}
+    </span>
+{% endmacro %}
+
+<!-- SIMPLE STYLING -->
+<style>
+.feature-gated-wrapper {
+    position: relative !important;
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.feature-content {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.card {
+    background: white;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.card h3 {
+    margin-top: 0;
+    color: #333;
+}
+
+.upgrade-button {
+    display: inline-block;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white !important;
+    padding: 14px 28px;
+    text-decoration: none !important;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+}
+
+.upgrade-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+}
+
+/* Tier badge styling */
+.tier-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    border-radius: 24px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tier-badge-free {
+    background: linear-gradient(135deg, #9ca3af, #6b7280);
+    color: white;
+}
+
+.tier-badge-starter {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+}
+
+.tier-badge-pro {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    color: white;
+}
+
+.tier-badge-admin {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: white;
+    animation: admin-glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes admin-glow {
+    from { box-shadow: 0 0 5px rgba(239, 68, 68, 0.5); }
+    to { box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); }
+}
+</style>

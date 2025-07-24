@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HandMeHomes - Smart Real Estate Investment Analysis</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Open+Sans:wght@400;600&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Complete Reset - Override ALL base styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: #fff !important; /* Override purple background */
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+            line-height: 1.6;
+            color: #333;
+            background: #fff !important; /* Override purple background */
+            min-height: 100vh;
+        }
+        
+        /* Black Grid Header - Same as Auth Pages */
+        .landing-header {
+            background: #1f2937;
+            color: white;
+            padding: 1rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .landing-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.6;
+        }
+        
+        .landing-header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .landing-logo {
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .landing-logo-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.75rem;
+            color: white;
+        }
+        
+        .landing-nav {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+        
+        .landing-nav-link {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .landing-nav-link:hover {
+            color: white;
+        }
+        
+        .btn-landing-primary {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        
+        .btn-landing-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+        
+        .btn-landing-secondary {
+            background: transparent;
+            color: #3b82f6;
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #3b82f6;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .btn-landing-secondary:hover {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        /* Hero Section with Cityscape Background */
+        .landing-hero {
+            background: linear-gradient(135deg, rgba(31, 41, 55, 0.4) 0%, rgba(55, 65, 81, 0.3) 100%), 
+                        url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') center/cover;
+            padding: 6rem 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .landing-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(31, 41, 55, 0.2);
+            z-index: 1;
+        }
+        
+        .landing-hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .landing-hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .landing-hero-subtitle {
+            font-size: 1.25rem;
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 2rem;
+            line-height: 1.6;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+        
+        .landing-hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn-large {
+            padding: 1rem 2rem;
+            font-size: 1.1rem;
+        }
+        
+        /* Features Section */
+        .landing-section {
+            padding: 4rem 0;
+        }
+        
+        .landing-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        .landing-section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .landing-section-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .landing-section-subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .landing-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+        
+        .landing-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        
+        .landing-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .landing-card-icon {
+            width: 60px;
+            height: 60px;
+            background: #eff6ff;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: #3b82f6;
+            font-size: 1.5rem;
+        }
+        
+        .landing-card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 1rem;
+        }
+        
+        .landing-card-text {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+        
+        /* How It Works with Drone Overhead Neighborhood View */
+        .landing-section-gray {
+            background: linear-gradient(135deg, rgba(107, 114, 128, 0.85) 0%, rgba(156, 163, 175, 0.8) 100%), 
+                        url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') center/cover;
+            position: relative;
+            padding: 4rem 0;
+            background-attachment: fixed;
+        }
+        
+        .landing-section-gray::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(75, 85, 99, 0.6) 0%, rgba(156, 163, 175, 0.5) 100%);
+            z-index: 1;
+        }
+        
+        .landing-section-gray .landing-container {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .landing-section-gray .landing-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* CTA Section - Black Grid Theme */
+        .landing-cta {
+            background: #1f2937;
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .landing-cta::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.6;
+        }
+        
+        .landing-cta-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .landing-cta-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        
+        .landing-cta-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            color: white;
+        }
+        
+        /* Footer - Black Grid Theme */
+        .landing-footer {
+            background: #374151;
+            color: #d1d5db;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .landing-hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .landing-nav {
+                display: none;
+            }
+            
+            .landing-hero-actions {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .landing-section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Black Grid Header - Same as Auth Pages -->
+    <header class="landing-header">
+        <div class="landing-header-content">
+            <a href="{{ url_for('index') }}" class="landing-logo">
+                <div class="landing-logo-icon">
+                    <i class="fas fa-home"></i>
+                </div>
+                <span>HandMeHomes</span>
+            </a>
+            <nav class="landing-nav">
+                <a href="#features" class="landing-nav-link">Features</a>
+                <a href="#how-it-works" class="landing-nav-link">How It Works</a>
+                <a href="{{ url_for('pricing_landing') }}" class="landing-nav-link">Pricing</a>
+                <a href="{{ url_for('auth0.login') }}" class="btn-landing-primary">Sign In</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Clean Hero Section -->
+    <section class="landing-hero">
+        <div class="landing-hero-content">
+            <h1 class="landing-hero-title">
+                Smart Real Estate Investment Analysis
+            </h1>
+            <p class="landing-hero-subtitle">
+                Make informed investment decisions with comprehensive property analysis, financial modeling, and market insights. Simple tools for serious investors.
+            </p>
+            <div class="landing-hero-actions">
+                <a href="{{ url_for('auth0.login') }}" class="btn-landing-primary btn-large">
+                    <i class="fas fa-rocket"></i>
+                    Start Analyzing Properties
+                </a>
+                <a href="{{ url_for('auth0.login') }}" class="btn-landing-secondary btn-large">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="landing-section" id="features">
+        <div class="landing-container">
+            <div class="landing-section-header">
+                <h2 class="landing-section-title">Everything You Need to Invest Smarter</h2>
+                <p class="landing-section-subtitle">
+                    Powerful analysis tools that help you evaluate any property investment with confidence.
+                </p>
+            </div>
+            <div class="landing-grid-3">
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-search-dollar"></i>
+                    </div>
+                    <h3 class="landing-card-title">Property Analysis</h3>
+                    <p class="landing-card-text">
+                        Get detailed financial analysis including cash flow, ROI, cap rates, and more. Compare multiple properties side by side.
+                    </p>
+                </div>
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3 class="landing-card-title">Market Insights</h3>
+                    <p class="landing-card-text">
+                        Access real-time market data, comparable sales, rental rates, and neighborhood trends to make informed decisions.
+                    </p>
+                </div>
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3 class="landing-card-title">Financial Modeling</h3>
+                    <p class="landing-card-text">
+                        Build comprehensive financial models with customizable scenarios, projections, and sensitivity analysis.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="landing-section landing-section-gray" id="how-it-works">
+        <div class="landing-container">
+            <div class="landing-section-header">
+                <h2 class="landing-section-title">How It Works</h2>
+                <p class="landing-section-subtitle">
+                    Simple steps to analyze any property investment opportunity.
+                </p>
+            </div>
+            <div class="landing-grid-3">
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3 class="landing-card-title">1. Enter Property Details</h3>
+                    <p class="landing-card-text">
+                        Simply enter the property address or details. Our system will automatically gather market data and comparable properties.
+                    </p>
+                </div>
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h3 class="landing-card-title">2. Review Analysis</h3>
+                    <p class="landing-card-text">
+                        Get instant analysis including cash flow projections, financing options, and investment metrics tailored to your goals.
+                    </p>
+                </div>
+                <div class="landing-card">
+                    <div class="landing-card-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="landing-card-title">3. Make Decisions</h3>
+                    <p class="landing-card-text">
+                        Use comprehensive reports and insights to confidently move forward with your investment or explore other opportunities.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Call to Action - Black Grid Theme -->
+    <section class="landing-cta">
+        <div class="landing-container">
+            <div class="landing-cta-content">
+                <h2 class="landing-cta-title">Ready to Start Investing Smarter?</h2>
+                <p class="landing-cta-subtitle">
+                    Join thousands of investors who trust HandMeHomes for their real estate analysis needs.
+                </p>
+                <a href="{{ url_for('auth0.login') }}" class="btn-landing-primary btn-large">
+                    Get Started Free
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer - Black Grid Theme -->
+    <footer class="landing-footer">
+        <div class="landing-container">
+            <p>&copy; 2024 HandMeHomes. Smart real estate investment analysis platform.</p>
+        </div>
+    </footer>
+</body>
+</html> 

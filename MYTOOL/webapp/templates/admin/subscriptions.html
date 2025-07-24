@@ -1,0 +1,1759 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription Management - Admin{% endblock %}
+
+{% block head %}
+{{ super() }}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --admin-gradient: linear-gradient(135deg, #ff6b6b 0%, #ffa500 100%);
+        --admin-glass-bg: rgba(255, 255, 255, 0.15);
+        --admin-glass-border: rgba(255, 255, 255, 0.25);
+        --admin-shadow: 0 30px 60px -12px rgba(255, 107, 107, 0.35);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 25%, #667eea 50%, #764ba2 75%, #f093fb 100%);
+    min-height: 100vh;
+        overflow-x: hidden;
+    }
+
+    /* Animated Admin Background */
+    .admin-subscription-bg {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -1;
+        background: linear-gradient(135deg, #ff6b6b 0%, #ffa500 25%, #667eea 50%, #764ba2 75%, #f093fb 100%);
+        background-size: 400% 400%;
+        animation: adminGradientShift 25s ease infinite;
+    }
+
+    @keyframes adminGradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        25% { background-position: 100% 25%; }
+        50% { background-position: 100% 75%; }
+        75% { background-position: 0% 75%; }
+    }
+
+    .admin-badge {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--admin-gradient);
+    color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        animation: adminBadgePulse 3s ease-in-out infinite;
+        z-index: 1000;
+    }
+
+    @keyframes adminBadgePulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .admin-subscription-container {
+        position: relative;
+        z-index: 1;
+    padding: 2rem;
+        min-height: 100vh;
+    }
+
+    /* Admin Header */
+    .admin-header {
+    text-align: center;
+        margin-bottom: 3rem;
+        animation: fadeInDown 0.8s ease-out;
+}
+
+.admin-header h1 {
+        font-size: 3.5rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #ffffff 0%, #ffff99 50%, #ffffff 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+    }
+
+    .admin-header h1 i {
+        background: var(--admin-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        animation: adminShield 3s ease-in-out infinite;
+    }
+
+    @keyframes adminShield {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+}
+
+.admin-header p {
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 1.3rem;
+        font-weight: 500;
+}
+
+    /* Stats Container */
+.stats-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+}
+
+.stat-card {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--admin-glass-border);
+        border-radius: 20px;
+        padding: 2rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+        animation: slideInUp 0.8s ease-out forwards;
+        opacity: 0;
+        cursor: pointer;
+}
+
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+
+.stat-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--admin-shadow);
+        border-color: rgba(255, 255, 255, 0.4);
+}
+
+.stat-card h3 {
+        font-size: 2.5rem;
+    font-weight: 700;
+        color: white;
+        margin-bottom: 0.5rem;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.stat-card p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Controls Section */
+.controls-section {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--admin-glass-border);
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 3rem;
+        animation: slideInLeft 0.8s ease-out forwards;
+        opacity: 0;
+        animation-delay: 0.5s;
+}
+
+.controls-row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.search-controls {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.form-control, .form-select {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 15px;
+        padding: 0.75rem 1rem;
+        color: white;
+    font-size: 0.9rem;
+        transition: all 0.3s ease;
+}
+
+.form-control:focus, .form-select:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+    }
+
+    .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+}
+
+.btn {
+        position: relative;
+        padding: 0.75rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+    font-size: 0.9rem;
+        transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+        overflow: hidden;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+}
+
+.btn-primary {
+        background: var(--admin-gradient);
+    color: white;
+        box-shadow: 0 10px 25px rgba(255, 107, 107, 0.3);
+}
+
+.btn-outline-secondary {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(16px);
+        border: 1px solid var(--admin-glass-border);
+        color: white;
+}
+
+    .btn:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 35px rgba(255, 107, 107, 0.4);
+    color: white;
+}
+
+    /* Users Container */
+.users-container {
+    display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.user-card {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid var(--admin-glass-border);
+        border-radius: 25px;
+        padding: 2rem;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+        animation: slideInUp 0.8s ease-out forwards;
+        opacity: 0;
+}
+
+    .user-card:nth-child(odd) { animation-delay: 0.7s; }
+    .user-card:nth-child(even) { animation-delay: 0.9s; }
+
+.user-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: var(--admin-shadow);
+        border-color: rgba(255, 255, 255, 0.4);
+}
+
+    .user-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+        background: var(--admin-gradient);
+        border-radius: 25px 25px 0 0;
+}
+
+.user-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+}
+
+.user-info h4 {
+    margin: 0;
+        font-size: 1.2rem;
+    font-weight: 600;
+        color: white;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.user-info p {
+    margin: 0.25rem 0 0 0;
+        color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+}
+
+.tier-badge {
+    padding: 0.5rem 1rem;
+        border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 120px;
+    text-align: center;
+    position: relative;
+    z-index: 5;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.tier-badge:hover {
+        transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+}
+
+.tier-badge.admin { 
+        background: var(--admin-gradient);
+    animation: adminGlow 2s ease-in-out infinite alternate;
+        box-shadow: 0 4px 16px rgba(255, 107, 107, 0.4);
+}
+
+@keyframes adminGlow {
+        0% { box-shadow: 0 4px 16px rgba(255, 107, 107, 0.4); }
+        100% { box-shadow: 0 4px 20px rgba(255, 107, 107, 0.6); }
+}
+
+.user-metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+        margin-bottom: 1.5rem;
+}
+
+.metric-item {
+    text-align: center;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+    }
+
+    .metric-item:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+}
+
+.metric-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+        color: white;
+    margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.metric-label {
+    font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+        margin-top: 0.5rem;
+}
+
+.search-progress {
+        margin-bottom: 1.5rem;
+}
+
+.search-progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+        color: white;
+        font-weight: 500;
+}
+
+.progress-bar-container {
+    width: 100%;
+        height: 10px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 5px;
+    overflow: hidden;
+        backdrop-filter: blur(10px);
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+    transition: width 0.3s ease;
+        border-radius: 5px;
+}
+
+.user-actions {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+        margin-top: 1.5rem;
+}
+
+.action-btn {
+    padding: 0.75rem 1rem;
+        border-radius: 15px;
+    font-size: 0.85rem;
+    font-weight: 600;
+        border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: center;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 44px;
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.action-btn:hover {
+    transform: translateY(-2px);
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        color: white;
+}
+
+.action-btn.primary {
+        background: var(--admin-gradient);
+        border-color: rgba(255, 107, 107, 0.3);
+}
+
+.action-btn.success {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    border-color: rgba(40, 167, 69, 0.3);
+}
+
+.action-btn.warning {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+    border-color: rgba(255, 193, 7, 0.3);
+}
+
+.action-btn.danger {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    border-color: rgba(220, 53, 69, 0.3);
+}
+
+    /* Modal Styles */
+    .modal-backdrop {
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(5px);
+}
+
+    .modal-content {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--admin-glass-border);
+        border-radius: 25px;
+        box-shadow: var(--admin-shadow);
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    @keyframes modalSlideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-50px) scale(0.9);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+}
+
+.modal-header {
+        background: var(--admin-gradient);
+    color: white;
+        border-radius: 25px 25px 0 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 2rem;
+}
+
+.modal-title {
+    font-weight: 700;
+    font-size: 1.5rem;
+    color: white;
+    margin: 0;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+    opacity: 0.8;
+}
+
+.btn-close:hover {
+    opacity: 1;
+}
+
+.modal-body {
+    padding: 2rem;
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        color: white;
+}
+
+.modal-footer {
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        border-top: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 0 0 25px 25px;
+        padding: 2rem;
+}
+
+.modal-body .form-label {
+    font-weight: 600;
+        color: white;
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+    display: block;
+}
+
+.modal-body .form-select,
+.modal-body .form-control {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 15px;
+    padding: 0.75rem;
+        color: white;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    width: 100%;
+}
+
+.modal-body .form-select:focus,
+.modal-body .form-control:focus {
+        border-color: rgba(255, 255, 255, 0.5);
+        background: rgba(255, 255, 255, 0.3);
+        box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.2);
+    outline: none;
+}
+
+    /* Loading */
+.loading {
+    display: none;
+    text-align: center;
+    padding: 3rem;
+        color: rgba(255, 255, 255, 0.8);
+        background: var(--admin-glass-bg);
+        backdrop-filter: blur(20px);
+        border-radius: 25px;
+        margin: 2rem 0;
+}
+
+.spinner {
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto 1rem;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-top: 3px solid white;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+    /* Animations */
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+}
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInUp {
+        from {
+    opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+    opacity: 1;
+    transform: translateX(0);
+}
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .admin-subscription-container {
+            padding: 1rem;
+}
+
+        .admin-header h1 {
+            font-size: 2.5rem;
+            flex-direction: column;
+            gap: 0.5rem;
+}
+
+        .stats-container {
+            grid-template-columns: 1fr;
+}
+
+    .users-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .controls-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .search-controls {
+        flex-direction: column;
+    }
+    
+    .user-metrics {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-actions {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-subscription-bg"></div>
+<div class="admin-badge">
+    <i class="fas fa-crown"></i> SUBSCRIPTION MANAGEMENT
+</div>
+
+<div class="admin-subscription-container">
+<div class="container-fluid">
+        <!-- Header -->
+            <div class="admin-header">
+                <h1><i class="fas fa-crown"></i> Subscription Management</h1>
+            <p>Manage user subscriptions, tiers, and access privileges</p>
+            </div>
+
+            <!-- Statistics Cards -->
+        <div class="stats-container" id="stats-container">
+                <div class="stat-card">
+                    <h3 id="total-users">-</h3>
+                    <p>Total Users</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="paid-users">-</h3>
+                    <p>Paid Subscribers</p>
+                </div>
+            <div class="stat-card">
+                <h3 id="trial-users">-</h3>
+                <p>Trial Users</p>
+            </div>
+                <div class="stat-card">
+                    <h3 id="monthly-revenue">$-</h3>
+                    <p>Monthly Revenue</p>
+                </div>
+            </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+            <div class="controls-row">
+                <div class="search-controls">
+                        <select id="tier-filter" class="form-select">
+                            <option value="">All Tiers</option>
+                            <option value="free">Free</option>
+                            <option value="starter">Starter</option>
+                            <option value="pro">Pro</option>
+                            <option value="enterprise">Enterprise</option>
+                        <option value="admin">Admin</option>
+                        <option value="no-plan">No Plan</option>
+                        </select>
+                    <input type="text" id="search-email" class="form-control" placeholder="Search by email...">
+                    <button id="clear-filters" class="btn btn-outline-secondary">Clear</button>
+                    </div>
+                <div class="action-controls">
+                    <button id="refresh-data" class="btn btn-primary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                    <a href="{{ url_for('admin.index') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading subscription data...</p>
+                </div>
+
+        <!-- Users Container -->
+        <div class="users-container" id="users-container">
+            <!-- User cards will be populated by JavaScript -->
+        </div>
+    </div>
+            </div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 1060;"></div>
+
+<!-- Subscription Edit Modal -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit"></i> Edit Subscription - <span id="modal-user-display">Select User</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="subscription-form">
+                    <input type="hidden" id="modal-user-email">
+                    
+                    <div class="alert" style="margin-bottom: 1.5rem; border-radius: 15px; border: none; background: rgba(255, 255, 255, 0.2); color: white; padding: 1rem; backdrop-filter: blur(10px);">
+                        <strong>Current Tier:</strong> <span id="modal-current-tier">Loading...</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label">
+                            <i class="fas fa-crown"></i> New Subscription Tier
+                        </label>
+                        <select id="modal-tier" class="form-select">
+                            <option value="">Select Tier</option>
+                            <option value="free">Free (3 searches/month)</option>
+                            <option value="starter">Starter ($19.99/month - 20 searches)</option>
+                            <option value="pro">Pro ($49.99/month - 75 searches)</option>
+                            <option value="enterprise">Enterprise ($149.99/month - 200 searches)</option>
+                            <option value="admin">Admin (Unlimited Access)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label">
+                            <i class="fas fa-sliders-h"></i> Custom Search Limit
+                        </label>
+                        <input type="number" id="modal-search-cap" class="form-control" min="0" placeholder="Leave blank for tier default">
+                        <div class="form-text" style="color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Override the default search limit for this user
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label">
+                            <i class="fas fa-gift"></i> Free Searches Remaining
+                        </label>
+                        <input type="number" id="modal-free-searches" class="form-control" min="0" value="0">
+                        <div class="form-text" style="color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Bonus searches that don't count toward the monthly limit
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <div class="form-check" style="padding: 1rem; background: rgba(255, 255, 255, 0.1); border-radius: 15px; border: 1px solid rgba(255, 255, 255, 0.2); display: flex; align-items: center;">
+                            <input class="form-check-input" type="checkbox" id="modal-trial-flag" style="width: 1.2rem; height: 1.2rem; margin-right: 0.75rem;">
+                            <label class="form-check-label" for="modal-trial-flag" style="font-weight: 500; color: white; cursor: pointer;">
+                                <i class="fas fa-flask"></i> Trial User
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert" style="border-radius: 15px; border: none; background: rgba(255, 193, 7, 0.2); backdrop-filter: blur(10px); padding: 1rem; color: white;">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>Note:</strong> Changes will take effect immediately across the entire application.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" id="save-subscription" class="btn btn-primary">
+                    <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bonus Searches Modal -->
+<div class="modal fade" id="bonusSearchesModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-gift"></i> Grant Bonus Searches - <span id="bonus-user-display">Select User</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="bonus-searches-form">
+                    <input type="hidden" id="bonus-user-email">
+                    
+                    <div class="alert" style="margin-bottom: 1.5rem; border-radius: 15px; border: none; background: rgba(255, 255, 255, 0.2); color: white; padding: 1rem; backdrop-filter: blur(10px);">
+                        <strong>Current Bonus Searches:</strong> <span id="bonus-current-searches">Loading...</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label">
+                            <i class="fas fa-search"></i> Number of Bonus Searches to Grant
+                        </label>
+                        <input type="number" id="bonus-amount" class="form-control" min="1" max="100" value="5" placeholder="Enter number of searches">
+                        <div class="form-text" style="color: rgba(255, 255, 255, 0.8); font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> These searches won't count toward the monthly limit and will be used first
+                        </div>
+                    </div>
+                    <div class="alert" style="border-radius: 15px; border: none; background: rgba(40, 167, 69, 0.2); backdrop-filter: blur(10px); padding: 1rem; color: white;">
+                        <i class="fas fa-lightbulb"></i> 
+                        <strong>Pro Tip:</strong> Bonus searches are perfect for trials, customer support, or special promotions!
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" id="grant-bonus-searches" class="btn btn-success">
+                    <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    <i class="fas fa-gift"></i> Grant Searches
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- Subscription Edit Modal -->
+<div class="modal fade" id="subscriptionModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-edit"></i> Edit Subscription - <span id="modal-user-display">Select User</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 2rem; background: white;">
+
+                <form id="subscription-form">
+                    <input type="hidden" id="modal-user-email">
+                    
+                    <div class="alert alert-info" style="margin-bottom: 1.5rem; border-radius: 8px; border: none; background: #e3f2fd; color: #1565c0; padding: 1rem;">
+                        <strong>Current Tier:</strong> <span id="modal-current-tier">Loading...</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; display: block;">
+                            <i class="fas fa-crown"></i> New Subscription Tier
+                        </label>
+                        <select id="modal-tier" class="form-select" style="border: 2px solid #dee2e6; border-radius: 8px; padding: 0.75rem; font-size: 1rem; background: white !important; color: #212529;">
+                            <option value="">Select Tier</option>
+                            <option value="free">Free (3 searches/month)</option>
+                            <option value="starter">Starter ($19.99/month - 20 searches)</option>
+                            <option value="pro">Pro ($49.99/month - 75 searches)</option>
+                            <option value="enterprise">Enterprise ($149.99/month - 200 searches)</option>
+                            <option value="admin">Admin (Unlimited Access)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; display: block;">
+                            <i class="fas fa-sliders-h"></i> Custom Search Limit
+                        </label>
+                        <input type="number" id="modal-search-cap" class="form-control" min="0" placeholder="Leave blank for tier default" style="border: 2px solid #dee2e6; border-radius: 8px; padding: 0.75rem; font-size: 1rem; background: white !important; color: #212529;">
+                        <div class="form-text" style="color: #6c757d; font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Override the default search limit for this user
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; display: block;">
+                            <i class="fas fa-gift"></i> Free Searches Remaining
+                        </label>
+                        <input type="number" id="modal-free-searches" class="form-control" min="0" value="0" style="border: 2px solid #dee2e6; border-radius: 8px; padding: 0.75rem; font-size: 1rem; background: white !important; color: #212529;">
+                        <div class="form-text" style="color: #6c757d; font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> Bonus searches that don't count toward the monthly limit
+                        </div>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <div class="form-check" style="padding: 1rem; background: white !important; border-radius: 8px; border: 2px solid #dee2e6;">
+                            <input class="form-check-input" type="checkbox" id="modal-trial-flag" style="width: 1.2rem; height: 1.2rem; margin-right: 0.75rem;">
+                            <label class="form-check-label" for="modal-trial-flag" style="font-weight: 500; color: #2c3e50; cursor: pointer;">
+                                <i class="fas fa-flask"></i> Trial User
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="alert alert-warning" style="border-radius: 12px; border: none; background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%); padding: 1rem;">
+                        <i class="fas fa-exclamation-triangle"></i> 
+                        <strong>Note:</strong> Changes will take effect immediately across the entire application.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" id="save-subscription" class="btn btn-primary">
+                    <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bonus Searches Modal -->
+<div class="modal fade" id="bonusSearchesModal" tabindex="-1" style="display: none;">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-gift"></i> Grant Bonus Searches - <span id="bonus-user-display">Select User</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" style="padding: 2rem; background: white;">
+
+                <form id="bonus-searches-form">
+                    <input type="hidden" id="bonus-user-email">
+                    
+                    <div class="alert alert-info" style="margin-bottom: 1.5rem; border-radius: 8px; border: none; background: #e3f2fd; color: #1565c0; padding: 1rem;">
+                        <strong>Current Bonus Searches:</strong> <span id="bonus-current-searches">Loading...</span>
+                    </div>
+                    
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; margin-bottom: 0.5rem; display: block;">
+                            <i class="fas fa-search"></i> Number of Bonus Searches to Grant
+                        </label>
+                        <input type="number" id="bonus-amount" class="form-control" min="1" max="100" value="5" placeholder="Enter number of searches" style="border: 2px solid #dee2e6; border-radius: 8px; padding: 0.75rem; font-size: 1rem; background: white !important; color: #212529;">
+                        <div class="form-text" style="color: #6c757d; font-size: 0.85rem; margin-top: 0.5rem;">
+                            <i class="fas fa-info-circle"></i> These searches won't count toward the monthly limit and will be used first
+                        </div>
+                    </div>
+                    <div class="alert alert-info" style="border-radius: 12px; border: none; background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); padding: 1rem;">
+                        <i class="fas fa-lightbulb"></i> 
+                        <strong>Pro Tip:</strong> Bonus searches are perfect for trials, customer support, or special promotions!
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" id="grant-bonus-searches" class="btn btn-success">
+                    <span class="spinner-border spinner-border-sm d-none" role="status"></span>
+                    <i class="fas fa-gift"></i> Grant Searches
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Main subscription management class
+class SubscriptionManager {
+    constructor() {
+        this.users = [];
+        this.filteredUsers = [];
+        this.init();
+    }
+
+    init() {
+        this.loadData();
+        this.setupEventListeners();
+    }
+
+    setupEventListeners() {
+        // Control buttons
+        document.getElementById('refresh-data').addEventListener('click', () => this.loadData());
+        document.getElementById('clear-filters').addEventListener('click', () => this.clearFilters());
+        document.getElementById('tier-filter').addEventListener('change', () => this.applyFilters());
+        document.getElementById('search-email').addEventListener('input', () => this.applyFilters());
+        
+        // Modal buttons
+        document.getElementById('save-subscription').addEventListener('click', () => this.saveSubscription());
+        document.getElementById('grant-bonus-searches').addEventListener('click', () => this.grantBonusSearches());
+    }
+
+    async loadData() {
+        this.showLoading();
+        try {
+            console.log('🔍 Loading subscription data...');
+            
+            const [subscriptionsResponse, statsResponse] = await Promise.all([
+                fetch('/admin/api/subscriptions'),
+                fetch('/admin/api/subscription-stats')
+            ]);
+
+            console.log('📊 API Response Status:', {
+                subscriptions: subscriptionsResponse.status,
+                stats: statsResponse.status
+            });
+
+            if (!subscriptionsResponse.ok) {
+                console.error('❌ Subscriptions API failed:', subscriptionsResponse.status, subscriptionsResponse.statusText);
+                
+                if (subscriptionsResponse.status === 401 || subscriptionsResponse.status === 403) {
+                    throw new Error('You need to be logged in as an admin to access this page. Please log in with an admin account.');
+                } else if (subscriptionsResponse.status === 302) {
+                    throw new Error('Authentication required. You will be redirected to login.');
+                } else {
+                    const errorText = await subscriptionsResponse.text();
+                    throw new Error(`Failed to load subscriptions (${subscriptionsResponse.status}): ${errorText}`);
+                }
+            }
+            
+            if (!statsResponse.ok) {
+                console.error('❌ Stats API failed:', statsResponse.status, statsResponse.statusText);
+                
+                if (statsResponse.status === 401 || statsResponse.status === 403) {
+                    throw new Error('Admin access required for statistics data.');
+                } else if (statsResponse.status === 302) {
+                    throw new Error('Authentication required. You will be redirected to login.');
+                } else {
+                    const errorText = await statsResponse.text();
+                    throw new Error(`Failed to load statistics (${statsResponse.status}): ${errorText}`);
+                }
+            }
+
+            const subscriptionsData = await subscriptionsResponse.json();
+            const statsData = await statsResponse.json();
+
+            console.log('✅ Data loaded successfully:', {
+                userCount: subscriptionsData.subscriptions?.length || 0,
+                statsKeys: Object.keys(statsData)
+            });
+
+            this.users = subscriptionsData.subscriptions || [];
+            this.filteredUsers = [...this.users];
+            
+            this.updateStats(statsData);
+            this.renderUsers();
+            this.hideLoading();
+        } catch (error) {
+            console.error('💥 Error loading data:', error);
+            
+            let errorMessage = error.message;
+            
+            // Check if it's a network error
+            if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                errorMessage = 'Network error: Unable to connect to the server. Please check your internet connection.';
+            }
+            
+            // Show helpful error message
+            this.showToast(errorMessage, 'error');
+            this.hideLoading();
+            
+            // Show error details in the UI
+            const container = document.getElementById('users-container');
+            container.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; background: white; border-radius: 16px; border: 2px dashed #dc3545;">
+                    <div style="color: #dc3545; font-size: 3rem; margin-bottom: 1rem;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 style="color: #721c24; margin-bottom: 1rem;">Failed to Load Data</h3>
+                    <p style="color: #666; margin-bottom: 2rem;">${errorMessage}</p>
+                    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                        <button onclick="location.reload()" class="btn btn-primary">
+                            <i class="fas fa-refresh"></i> Retry
+                        </button>
+                        <button onclick="subscriptionManager.checkAuthStatus()" class="btn btn-outline-primary">
+                            <i class="fas fa-user-shield"></i> Check Login Status
+                        </button>
+                        <a href="/auth0/login" class="btn btn-outline-secondary">
+                            <i class="fas fa-sign-in-alt"></i> Login
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+    }
+
+    async checkAuthStatus() {
+        this.showToast('🔍 Checking authentication status...', 'info');
+        
+        try {
+            // First, check the debug auth endpoint
+            const debugResponse = await fetch('/admin/api/debug/auth-status');
+            console.log('🔐 Debug auth response:', debugResponse.status);
+            
+            if (debugResponse.ok) {
+                const authData = await debugResponse.json();
+                console.log('🔍 Authentication details:', authData);
+                
+                if (authData.authenticated && authData.can_access_admin) {
+                    this.showToast(`✅ Admin access confirmed for ${authData.user_email}`, 'success');
+                    this.loadData();
+                } else if (authData.authenticated && !authData.can_access_admin) {
+                    this.showToast(`❌ User ${authData.user_email} is logged in but doesn't have admin access. Please login with: matt_pagoria1@baylor.edu`, 'error');
+                } else {
+                    this.showToast('❌ Not logged in. Redirecting to login page...', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/auth/login';
+                    }, 2000);
+                }
+            } else {
+                // Fallback to the original check
+                const response = await fetch('/admin/api/subscription-stats');
+                console.log('🔐 Fallback auth check response:', response.status);
+                
+                if (response.status === 302) {
+                    this.showToast('❌ Not logged in. Redirecting to login page...', 'error');
+                    setTimeout(() => {
+                        window.location.href = '/auth0/login';
+                    }, 2000);
+                } else if (response.status === 403) {
+                    this.showToast('❌ Logged in but not as admin. Please login with: matt_pagoria1@baylor.edu', 'error');
+                } else if (response.ok) {
+                    this.showToast('✅ Authentication OK. Reloading data...', 'success');
+                    this.loadData();
+                } else {
+                    this.showToast(`❌ Authentication check failed: ${response.status}`, 'error');
+                }
+            }
+        } catch (error) {
+            console.error('Auth check error:', error);
+            this.showToast('❌ Network error during auth check', 'error');
+        }
+    }
+
+    updateStats(stats) {
+        document.getElementById('total-users').textContent = stats.total_users || 0;
+        document.getElementById('paid-users').textContent = 
+            ((stats.starter_users || 0) + (stats.pro_users || 0) + (stats.enterprise_users || 0));
+        document.getElementById('trial-users').textContent = stats.trial_users || 0;
+        document.getElementById('monthly-revenue').textContent = 
+            '$' + (stats.estimated_monthly_revenue || 0).toFixed(2);
+    }
+
+    renderUsers() {
+        const container = document.getElementById('users-container');
+        container.innerHTML = '';
+
+        this.filteredUsers.forEach(user => {
+            const userCard = this.createUserCard(user);
+            container.appendChild(userCard);
+        });
+
+        // Add fade-in animation
+        setTimeout(() => {
+            container.querySelectorAll('.user-card').forEach(card => {
+                card.classList.add('fade-in');
+            });
+        }, 50);
+    }
+
+    createUserCard(user) {
+        const card = document.createElement('div');
+        const tier = user.subscription_tier || 'no-plan';
+        const usage = user.search_count || 0;
+        const limit = user.search_cap || 3;
+        const freeSearches = user.freeSearchesRemaining || 0;
+        const totalAvailable = user.total_searches_available || 0;
+        const usagePercent = limit > 0 ? Math.min((usage / limit) * 100, 100) : 0;
+        const isTrialUser = user.flags?.trialUser || false;
+        // Get tier display info
+        const tierInfo = this.getTierDisplayInfo(tier);
+
+        card.className = `user-card ${tier}`;
+        card.innerHTML = `
+            <div class="user-header">
+                <div class="user-info">
+                    <h4>${user.email}</h4>
+                    <p>${user.name || 'No name provided'}</p>
+                </div>
+                <span class="tier-badge ${tier}">
+                    ${tierInfo.icon} ${tierInfo.name}
+                </span>
+                </div>
+
+            <div class="user-metrics">
+                <div class="metric-item">
+                    <div class="metric-value">${usage}/${limit}</div>
+                    <div class="metric-label">Searches Used</div>
+                </div>
+                <div class="metric-item">
+                    <div class="metric-value">${limit - usage}</div>
+                    <div class="metric-label">Remaining</div>
+                </div>
+            </div>
+
+            <div class="search-progress">
+                <div class="search-progress-label">
+                    <span>Search Usage</span>
+                    <span>${usagePercent.toFixed(0)}%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: ${usagePercent}%"></div>
+                </div>
+            </div>
+
+            <div class="flags-container">
+                ${isTrialUser ? '<span class="flag-badge trial">Trial User</span>' : ''}
+                ${freeSearches > 0 ? `<span class="flag-badge">+${freeSearches} Bonus</span>` : ''}
+            </div>
+
+            <div class="user-actions">
+                <button class="action-btn primary" onclick="subscriptionManager.editSubscription('${user.email}')">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                <button class="action-btn success" onclick="subscriptionManager.showBonusSearches('${user.email}')">
+                    <i class="fas fa-gift"></i> Grant
+                    </button>
+                <button class="action-btn warning" onclick="subscriptionManager.toggleTrial('${user.email}')">
+                    <i class="fas fa-flask"></i> ${isTrialUser ? 'Remove' : 'Add'} Trial
+                    </button>
+                <button class="action-btn secondary" onclick="subscriptionManager.resetSearches('${user.email}')">
+                    <i class="fas fa-refresh"></i> Reset
+                </button>
+                </div>
+        `;
+
+        return card;
+    }
+
+    getTierDisplayInfo(tier) {
+        const tierMap = {
+            'free': { name: 'Free', icon: '' },
+            'starter': { name: 'Starter', icon: '' },
+            'pro': { name: 'Pro', icon: '' },
+            'enterprise': { name: 'Enterprise', icon: '' },
+            'admin': { name: 'Admin', icon: '' },
+            'no-plan': { name: 'No Plan', icon: '' }
+        };
+        return tierMap[tier] || tierMap['free'];
+    }
+
+
+
+    editSubscription(email) {
+        console.log('🔧 Opening edit subscription modal for:', email);
+        
+        const user = this.users.find(u => u.email === email);
+        if (!user) {
+            console.error('❌ User not found:', email);
+            this.showToast('User not found', 'error');
+            return;
+        }
+
+        // Check if Bootstrap is available
+        if (typeof bootstrap === 'undefined') {
+            console.error('❌ Bootstrap is not loaded');
+            this.showToast('Bootstrap library not loaded', 'error');
+            return;
+        }
+
+        // Populate modal fields
+        try {
+            // Update modal title with user email
+            document.getElementById('modal-user-display').textContent = email;
+            
+            // Show current tier
+            const tierInfo = this.getTierDisplayInfo(user.subscription_tier || 'no-plan');
+            document.getElementById('modal-current-tier').textContent = `${tierInfo.icon} ${tierInfo.name}`;
+            
+            // Populate hidden field
+        document.getElementById('modal-user-email').value = email;
+            
+            // Populate form fields
+            document.getElementById('modal-tier').value = user.subscription_tier || '';
+            document.getElementById('modal-search-cap').value = user.search_cap || '';
+            document.getElementById('modal-free-searches').value = user.freeSearchesRemaining || 0;
+            document.getElementById('modal-trial-flag').checked = user.flags?.trialUser || false;
+            
+            console.log('✅ Modal fields populated:', {
+                email,
+                tier: user.subscription_tier,
+                searchCap: user.search_cap,
+                freeSearches: user.freeSearchesRemaining,
+                trialUser: user.flags?.trialUser
+            });
+        } catch (error) {
+            console.error('❌ Error populating modal fields:', error);
+            this.showToast('Error opening modal', 'error');
+            return;
+        }
+
+        // Show modal
+        try {
+            const modalElement = document.getElementById('subscriptionModal');
+            if (!modalElement) {
+                console.error('❌ Modal element not found');
+                this.showToast('Modal element not found', 'error');
+                return;
+            }
+
+            const modal = new bootstrap.Modal(modalElement, {
+                backdrop: 'static',
+                keyboard: false
+            });
+        modal.show();
+            console.log('✅ Modal shown successfully');
+        } catch (error) {
+            console.error('❌ Error showing modal:', error);
+            this.showToast('Error showing modal: ' + error.message, 'error');
+        }
+    }
+
+    async saveSubscription() {
+        const email = document.getElementById('modal-user-email').value;
+        const tier = document.getElementById('modal-tier').value;
+        const customSearchCap = document.getElementById('modal-search-cap').value;
+        const freeSearches = parseInt(document.getElementById('modal-free-searches').value) || 0;
+        const isTrialUser = document.getElementById('modal-trial-flag').checked;
+
+        if (!tier) {
+            this.showToast('Please select a subscription tier', 'error');
+            return;
+        }
+
+        const saveButton = document.getElementById('save-subscription');
+        const spinner = saveButton.querySelector('.spinner-border');
+        
+        saveButton.disabled = true;
+        spinner.classList.remove('d-none');
+
+        try {
+            console.log('🔄 Starting subscription update for:', email, 'to tier:', tier);
+
+            // Update subscription tier
+            const subscriptionResponse = await fetch(`/admin/api/users/${email}/subscription`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ tier_id: tier, status: 'active' })
+            });
+
+            console.log('📊 Subscription response:', subscriptionResponse.status, subscriptionResponse.statusText);
+
+            if (!subscriptionResponse.ok) {
+                const errorText = await subscriptionResponse.text();
+                console.error('❌ Subscription update failed:', errorText);
+                
+                if (subscriptionResponse.status === 401 || subscriptionResponse.status === 403) {
+                    throw new Error('❌ Admin access required. Please log in as an admin user.');
+                } else if (subscriptionResponse.status === 302) {
+                    throw new Error('🔐 Authentication required. Please log in as an admin user (matt_pagoria1@baylor.edu)');
+                } else {
+                    throw new Error(`❌ Failed to update subscription (${subscriptionResponse.status}): ${errorText}`);
+                }
+            }
+
+            const subscriptionResult = await subscriptionResponse.json();
+            console.log('✅ Subscription updated:', subscriptionResult);
+
+            // Update custom search cap if provided
+            if (customSearchCap) {
+                console.log('🔄 Updating search cap to:', customSearchCap);
+                const searchCapResponse = await fetch(`/admin/api/users/${email}/search-limit`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ search_cap: parseInt(customSearchCap) })
+                });
+
+                if (!searchCapResponse.ok) {
+                    const errorText = await searchCapResponse.text();
+                    console.error('❌ Search cap update failed:', errorText);
+                    throw new Error(`❌ Failed to update search limit: ${errorText}`);
+                }
+                console.log('✅ Search cap updated');
+            }
+
+            // Update free searches
+            const currentUser = this.users.find(u => u.email === email);
+            const currentFreeSearches = currentUser?.freeSearchesRemaining || 0;
+            const searchDifference = freeSearches - currentFreeSearches;
+            
+            if (searchDifference !== 0) {
+                console.log('🔄 Updating free searches by:', searchDifference);
+                const grantResponse = await fetch(`/admin/api/users/${email}/grant-searches`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: searchDifference })
+                });
+
+                if (!grantResponse.ok) {
+                    const errorText = await grantResponse.text();
+                    console.error('❌ Free searches update failed:', errorText);
+                    throw new Error(`❌ Failed to update free searches: ${errorText}`);
+                }
+                console.log('✅ Free searches updated');
+            }
+
+            // Update trial flag
+            console.log('🔄 Updating trial flag to:', isTrialUser);
+            const trialResponse = await fetch(`/admin/api/users/${email}/trial-flag`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_trial: isTrialUser })
+            });
+
+            if (!trialResponse.ok) {
+                const errorText = await trialResponse.text();
+                console.error('❌ Trial flag update failed:', errorText);
+                throw new Error(`❌ Failed to update trial flag: ${errorText}`);
+            }
+            console.log('✅ Trial flag updated');
+
+            // Close modal and reload data
+            bootstrap.Modal.getInstance(document.getElementById('subscriptionModal')).hide();
+            this.loadData();
+            this.showToast(`✅ Successfully updated ${email} to ${tier} tier`, 'success');
+
+        } catch (error) {
+            console.error('💥 Error updating subscription:', error);
+            this.showToast(error.message || 'Failed to update subscription', 'error');
+        } finally {
+            saveButton.disabled = false;
+            spinner.classList.add('d-none');
+        }
+    }
+
+    showBonusSearches(email) {
+        console.log('🎁 Opening bonus searches modal for:', email);
+        
+        // Check if Bootstrap is available
+        if (typeof bootstrap === 'undefined') {
+            console.error('❌ Bootstrap is not loaded');
+            this.showToast('Bootstrap library not loaded', 'error');
+            return;
+        }
+
+        // Get user data
+        const user = this.users.find(u => u.email === email);
+        if (!user) {
+            console.error('❌ User not found for bonus searches:', email);
+            this.showToast('User not found', 'error');
+            return;
+        }
+
+        // Populate modal fields
+        try {
+            // Update modal title with user email
+            document.getElementById('bonus-user-display').textContent = email;
+            
+            // Show current bonus searches
+            document.getElementById('bonus-current-searches').textContent = user.freeSearchesRemaining || 0;
+            
+            // Populate hidden field
+            document.getElementById('bonus-user-email').value = email;
+            
+            // Populate form field
+            document.getElementById('bonus-amount').value = 5;
+            
+            console.log('✅ Bonus modal fields populated for:', email, {
+                currentBonus: user.freeSearchesRemaining || 0
+            });
+        } catch (error) {
+            console.error('❌ Error populating bonus modal fields:', error);
+            this.showToast('Error opening bonus modal', 'error');
+            return;
+        }
+
+        // Show modal
+        try {
+            const modalElement = document.getElementById('bonusSearchesModal');
+            if (!modalElement) {
+                console.error('❌ Bonus modal element not found');
+                this.showToast('Bonus modal element not found', 'error');
+                return;
+            }
+
+            const modal = new bootstrap.Modal(modalElement, {
+                backdrop: 'static',
+                keyboard: false
+            });
+            modal.show();
+            console.log('✅ Bonus modal shown successfully');
+        } catch (error) {
+            console.error('❌ Error showing bonus modal:', error);
+            this.showToast('Error showing bonus modal: ' + error.message, 'error');
+        }
+    }
+
+    async grantBonusSearches() {
+        const email = document.getElementById('bonus-user-email').value;
+        const amount = parseInt(document.getElementById('bonus-amount').value) || 0;
+
+        if (amount <= 0) {
+            this.showToast('Please enter a valid number of searches', 'error');
+            return;
+        }
+
+        const grantButton = document.getElementById('grant-bonus-searches');
+        const spinner = grantButton.querySelector('.spinner-border');
+        
+        grantButton.disabled = true;
+        spinner.classList.remove('d-none');
+
+        try {
+            const response = await fetch(`/admin/api/users/${email}/grant-searches`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to grant bonus searches');
+            }
+
+            bootstrap.Modal.getInstance(document.getElementById('bonusSearchesModal')).hide();
+            this.loadData();
+            this.showToast(`Granted ${amount} bonus searches successfully`, 'success');
+
+        } catch (error) {
+            console.error('Error granting bonus searches:', error);
+            this.showToast('Failed to grant bonus searches', 'error');
+        } finally {
+            grantButton.disabled = false;
+            spinner.classList.add('d-none');
+        }
+    }
+
+    async toggleTrial(email) {
+        const user = this.users.find(u => u.email === email);
+        if (!user) return;
+
+        const isCurrentlyTrial = user.flags?.trialUser || false;
+        
+        try {
+            const response = await fetch(`/admin/api/users/${email}/trial-flag`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ is_trial: !isCurrentlyTrial })
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to toggle trial flag');
+            }
+
+            this.loadData();
+            const action = isCurrentlyTrial ? 'removed' : 'added';
+            this.showToast(`Trial flag ${action} successfully`, 'success');
+
+        } catch (error) {
+            console.error('Error toggling trial flag:', error);
+            this.showToast('Failed to toggle trial flag', 'error');
+        }
+    }
+
+    async resetSearches(email) {
+        if (!confirm(`Reset search count for ${email}?`)) return;
+
+        try {
+            const response = await fetch(`/admin/api/users/${email}/reset_searches`, {
+                method: 'POST'
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to reset searches');
+            }
+
+            this.loadData();
+            this.showToast('Search count reset successfully', 'success');
+
+        } catch (error) {
+            console.error('Error resetting searches:', error);
+            this.showToast('Failed to reset search count', 'error');
+        }
+    }
+
+
+
+    applyFilters() {
+        const tierFilter = document.getElementById('tier-filter').value;
+        const emailFilter = document.getElementById('search-email').value.toLowerCase();
+
+        this.filteredUsers = this.users.filter(user => {
+            const tierMatch = !tierFilter || 
+                (tierFilter === 'no-plan' && !user.subscription_tier) ||
+                user.subscription_tier === tierFilter;
+            
+            const emailMatch = !emailFilter || 
+                user.email.toLowerCase().includes(emailFilter) ||
+                (user.name && user.name.toLowerCase().includes(emailFilter));
+
+            return tierMatch && emailMatch;
+        });
+
+        this.renderUsers();
+    }
+
+    clearFilters() {
+        document.getElementById('tier-filter').value = '';
+        document.getElementById('search-email').value = '';
+        this.filteredUsers = [...this.users];
+        this.renderUsers();
+    }
+
+    showLoading() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('users-container').style.display = 'none';
+    }
+
+    hideLoading() {
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('users-container').style.display = 'grid';
+    }
+
+    showToast(message, type = 'success') {
+        const toastContainer = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        // Get appropriate title and icon based on type
+        let title, icon;
+        switch(type) {
+            case 'success':
+                title = 'Success';
+                icon = '✅';
+                break;
+            case 'error':
+                title = 'Error';
+                icon = '❌';
+                break;
+            case 'info':
+                title = 'Info';
+                icon = 'ℹ️';
+                break;
+            default:
+                title = 'Notification';
+                icon = '📢';
+        }
+        
+        toast.innerHTML = `
+            <div class="toast-header">
+                <strong>${icon} ${title}</strong>
+                <button type="button" class="btn-close" onclick="this.parentElement.parentElement.remove()"></button>
+            </div>
+            <div class="toast-body">${message}</div>
+        `;
+
+        toastContainer.appendChild(toast);
+        
+        // Show toast
+        setTimeout(() => toast.classList.add('show'), 100);
+        
+        // Auto-hide after appropriate time based on type
+        const hideDelay = type === 'info' ? 3000 : 5000;
+        setTimeout(() => {
+            toast.classList.remove('show');
+            setTimeout(() => toast.remove(), 300);
+        }, hideDelay);
+    }
+}
+
+// Bootstrap verification and initialization
+document.addEventListener('DOMContentLoaded', function() {
+            console.log('Initializing subscription management system...');
+    
+    // Check if Bootstrap is loaded
+    if (typeof bootstrap === 'undefined') {
+        console.error('❌ Bootstrap is not loaded!');
+        console.log('🔧 Attempting to load Bootstrap from CDN...');
+        
+        // Attempt to load Bootstrap as fallback
+        const bootstrapScript = document.createElement('script');
+        bootstrapScript.src = 'https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js';
+        bootstrapScript.onload = function() {
+            console.log('✅ Bootstrap loaded from CDN');
+            initializeApp();
+        };
+        bootstrapScript.onerror = function() {
+            console.error('❌ Failed to load Bootstrap from CDN');
+            alert('Bootstrap failed to load. Modals may not work properly.');
+            initializeApp();
+        };
+        document.head.appendChild(bootstrapScript);
+    } else {
+        console.log('✅ Bootstrap is already loaded');
+        initializeApp();
+    }
+    
+    function initializeApp() {
+        try {
+    window.subscriptionManager = new SubscriptionManager();
+            console.log('✅ Subscription manager initialized successfully');
+            
+            // Test modal elements exist
+            const editModal = document.getElementById('subscriptionModal');
+            const bonusModal = document.getElementById('bonusSearchesModal');
+            
+            if (!editModal) {
+                console.error('❌ Edit subscription modal not found');
+            } else {
+                console.log('✅ Edit subscription modal found');
+            }
+            
+            if (!bonusModal) {
+                console.error('❌ Bonus searches modal not found');
+            } else {
+                console.log('✅ Bonus searches modal found');
+            }
+            
+        } catch (error) {
+            console.error('❌ Error initializing subscription manager:', error);
+        }
+    }
+});
+</script>
+{% endblock %} 

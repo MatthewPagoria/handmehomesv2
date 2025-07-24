@@ -1,0 +1,962 @@
+{% extends "base.html" %}
+
+{% block title %}Investment Metrics - Real Estate Analysis Term Library{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --text-white: #ffffff;
+    --text-gray: #6b7280;
+    --text-light-gray: #9ca3af;
+    --border-color: #e5e7eb;
+    --border-dark: #111827;
+    --background-light: #f9fafb;
+    --background-white: #ffffff;
+    --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.investment-metrics-library-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.lesson-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+}
+
+.lesson-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #111827;
+}
+
+.section-subtitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 2rem 0 1rem 0;
+}
+
+.content-text {
+    font-size: 1.1rem;
+    color: #374151;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.metric-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.metric-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.metric-definition {
+    color: #6b7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.metric-formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: #111827;
+    margin-top: 1rem;
+}
+
+.metric-example {
+    background: #f0f9ff;
+    border: 1px solid #0ea5e9;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
+}
+
+.metric-example::before {
+    content: '📊 EXAMPLE';
+    display: block;
+    font-weight: 600;
+    color: #0ea5e9;
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+}
+
+.highlight-box {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.highlight-box::before {
+    content: '💡 KEY INSIGHT';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #f59e0b;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.data-table th {
+    background: #111827;
+    color: #ffffff;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.category-section {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1rem 0;
+    position: relative;
+}
+
+.category-section::before {
+    content: '📋 CATEGORY';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.term-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+}
+
+.term-list li {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 3rem;
+}
+
+.term-list li::before {
+    content: '📊';
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    font-size: 1.2rem;
+}
+
+.term-name {
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.term-definition {
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.warning-box {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.warning-box::before {
+    content: '⚠️ IMPORTANT';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #ef4444;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.success-box {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.success-box::before {
+    content: '✅ BEST PRACTICE';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #10b981;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .lesson-section {
+        padding: 1.5rem;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-table {
+        font-size: 0.9rem;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="investment-metrics-library-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Real Estate Investment Metrics</h1>
+            <p class="page-subtitle">
+                Comprehensive term library covering every metric, ratio, and data point used in real estate investment analysis. 
+                Master the language of real estate investing with detailed definitions, formulas, and practical examples.
+            </p>
+        </div>
+
+        <!-- Introduction -->
+        <div class="lesson-section">
+            <h2 class="section-title">Understanding Real Estate Investment Metrics</h2>
+            
+            <p class="content-text">
+                Real estate investment metrics are the quantitative tools that help investors evaluate properties, 
+                compare opportunities, and make informed decisions. This comprehensive library covers every metric 
+                used in professional real estate analysis, from basic calculations to advanced financial ratios.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Why Metrics Matter:</strong> Investment metrics provide objective data to evaluate properties, 
+                compare opportunities across different markets, assess risk, and project returns. Understanding these 
+                metrics is essential for making informed investment decisions and communicating with other professionals.
+            </div>
+
+            <p class="content-text">
+                This library is organized by category, with detailed explanations, formulas, examples, and practical 
+                applications for each metric. Whether you're a beginner or experienced investor, this resource will 
+                help you master the quantitative analysis of real estate investments.
+            </p>
+        </div>
+
+        <!-- Cash Flow Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Cash Flow Metrics</h2>
+            
+            <p class="content-text">
+                Cash flow metrics measure the income generated by a property after all expenses. These are the most 
+                important metrics for income-producing properties and determine whether a property generates positive 
+                or negative monthly income.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Net Operating Income (NOI)</h3>
+                    <p class="metric-definition">
+                        The total income generated by a property minus all operating expenses, excluding debt service 
+                        and income taxes. NOI represents the property's earning power before financing and tax considerations.
+                    </p>
+                    <div class="metric-formula">
+                        NOI = Gross Rental Income - Operating Expenses
+                    </div>
+                    <div class="metric-example">
+                        Property generates $50,000 in annual rent and has $15,000 in operating expenses.<br>
+                        NOI = $50,000 - $15,000 = $35,000
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Cash Flow</h3>
+                    <p class="metric-definition">
+                        The net amount of money remaining after all income and expenses, including debt service. 
+                        Positive cash flow means the property generates income, while negative cash flow requires 
+                        additional investment each month.
+                    </p>
+                    <div class="metric-formula">
+                        Cash Flow = NOI - Debt Service - Income Taxes
+                    </div>
+                    <div class="metric-example">
+                        NOI of $35,000, annual mortgage payments of $25,000, taxes of $3,000.<br>
+                        Cash Flow = $35,000 - $25,000 - $3,000 = $7,000 annually
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Cash-on-Cash Return</h3>
+                    <p class="metric-definition">
+                        The annual cash flow divided by the total cash invested, expressed as a percentage. 
+                        This metric shows the return on your actual cash investment, excluding appreciation.
+                    </p>
+                    <div class="metric-formula">
+                        Cash-on-Cash Return = (Annual Cash Flow ÷ Total Cash Invested) × 100
+                    </div>
+                    <div class="metric-example">
+                        Annual cash flow of $7,000, total cash invested of $50,000.<br>
+                        Cash-on-Cash Return = ($7,000 ÷ $50,000) × 100 = 14%
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Gross Rent Multiplier (GRM)</h3>
+                    <p class="metric-definition">
+                        The ratio of property price to gross annual rental income. A lower GRM indicates better 
+                        value relative to rental income, though it doesn't account for expenses.
+                    </p>
+                    <div class="metric-formula">
+                        GRM = Property Price ÷ Gross Annual Rent
+                    </div>
+                    <div class="metric-example">
+                        Property price of $400,000, annual rent of $50,000.<br>
+                        GRM = $400,000 ÷ $50,000 = 8.0
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Net Rent Multiplier (NRM)</h3>
+                    <p class="metric-definition">
+                        The ratio of property price to net operating income. More accurate than GRM because it 
+                        considers operating expenses, providing a better measure of value relative to actual income.
+                    </p>
+                    <div class="metric-formula">
+                        NRM = Property Price ÷ NOI
+                    </div>
+                    <div class="metric-example">
+                        Property price of $400,000, NOI of $35,000.<br>
+                        NRM = $400,000 ÷ $35,000 = 11.4
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Operating Expense Ratio</h3>
+                    <p class="metric-definition">
+                        The percentage of gross income consumed by operating expenses. Lower ratios indicate 
+                        more efficient operations and higher potential cash flow.
+                    </p>
+                    <div class="metric-formula">
+                        Operating Expense Ratio = (Operating Expenses ÷ Gross Income) × 100
+                    </div>
+                    <div class="metric-example">
+                        Operating expenses of $15,000, gross income of $50,000.<br>
+                        Operating Expense Ratio = ($15,000 ÷ $50,000) × 100 = 30%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Return Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Return on Investment Metrics</h2>
+            
+            <p class="content-text">
+                Return metrics measure the profitability and efficiency of real estate investments. These metrics 
+                help compare different investment opportunities and assess overall performance.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Return on Investment (ROI)</h3>
+                    <p class="metric-definition">
+                        The total return (cash flow + appreciation) divided by the total investment, expressed as 
+                        a percentage. ROI measures the overall profitability of an investment over time.
+                    </p>
+                    <div class="metric-formula">
+                        ROI = [(Total Return - Total Investment) ÷ Total Investment] × 100
+                    </div>
+                    <div class="metric-example">
+                        Total return of $75,000, total investment of $50,000.<br>
+                        ROI = [($75,000 - $50,000) ÷ $50,000] × 100 = 50%
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Internal Rate of Return (IRR)</h3>
+                    <p class="metric-definition">
+                        The discount rate that makes the net present value of all cash flows equal to zero. 
+                        IRR considers the time value of money and provides a comprehensive measure of investment performance.
+                    </p>
+                    <div class="metric-formula">
+                        IRR = Discount rate where NPV = 0<br>
+                        (Complex calculation requiring financial calculator or software)
+                    </div>
+                    <div class="metric-example">
+                        For a 5-year investment with initial cost of $50,000 and annual cash flows of $7,000, 
+                        plus $75,000 sale proceeds, IRR might be 18.5%.
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Total Return</h3>
+                    <p class="metric-definition">
+                        The sum of all cash flows and appreciation over the investment period. Total return 
+                        provides a complete picture of investment performance including both income and growth.
+                    </p>
+                    <div class="metric-formula">
+                        Total Return = Cash Flow + Appreciation + Tax Benefits
+                    </div>
+                    <div class="metric-example">
+                        Annual cash flow of $7,000 × 5 years = $35,000<br>
+                        Appreciation of $25,000<br>
+                        Total Return = $35,000 + $25,000 = $60,000
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Annualized Return</h3>
+                    <p class="metric-definition">
+                        The average annual return over the investment period, accounting for compounding. 
+                        This metric allows comparison of investments with different time horizons.
+                    </p>
+                    <div class="metric-formula">
+                        Annualized Return = [(Total Return ÷ Initial Investment)^(1/n) - 1] × 100<br>
+                        Where n = number of years
+                    </div>
+                    <div class="metric-example">
+                        Total return of 50% over 5 years.<br>
+                        Annualized Return = [(1.5)^(1/5) - 1] × 100 = 8.45%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Value Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Property Value Metrics</h2>
+            
+            <p class="content-text">
+                Value metrics help determine what a property is worth and whether it's priced appropriately 
+                for investment purposes. These metrics are essential for valuation and comparison analysis.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Capitalization Rate (Cap Rate)</h3>
+                    <p class="metric-definition">
+                        The ratio of net operating income to property value, expressed as a percentage. 
+                        Cap rate indicates the annual return on investment excluding financing and tax considerations.
+                    </p>
+                    <div class="metric-formula">
+                        Cap Rate = (NOI ÷ Property Value) × 100
+                    </div>
+                    <div class="metric-example">
+                        NOI of $35,000, property value of $500,000.<br>
+                        Cap Rate = ($35,000 ÷ $500,000) × 100 = 7%
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Price per Square Foot</h3>
+                    <p class="metric-definition">
+                        The property price divided by the total square footage. This metric helps compare 
+                        property values across different sizes and types.
+                    </p>
+                    <div class="metric-formula">
+                        Price per Square Foot = Property Price ÷ Total Square Footage
+                    </div>
+                    <div class="metric-example">
+                        Property price of $400,000, 2,000 square feet.<br>
+                        Price per Square Foot = $400,000 ÷ 2,000 = $200/sq ft
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Rent per Square Foot</h3>
+                    <p class="metric-definition">
+                        The annual rental income divided by the total square footage. This metric helps 
+                        evaluate rental efficiency and compare properties.
+                    </p>
+                    <div class="metric-formula">
+                        Rent per Square Foot = Annual Rent ÷ Total Square Footage
+                    </div>
+                    <div class="metric-example">
+                        Annual rent of $50,000, 2,000 square feet.<br>
+                        Rent per Square Foot = $50,000 ÷ 2,000 = $25/sq ft
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Price-to-Rent Ratio</h3>
+                    <p class="metric-definition">
+                        The ratio of property price to annual rent. This metric helps determine whether 
+                        it's better to buy or rent in a particular market.
+                    </p>
+                    <div class="metric-formula">
+                        Price-to-Rent Ratio = Property Price ÷ Annual Rent
+                    </div>
+                    <div class="metric-example">
+                        Property price of $400,000, annual rent of $50,000.<br>
+                        Price-to-Rent Ratio = $400,000 ÷ $50,000 = 8.0
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Market Analysis Metrics</h2>
+            
+            <p class="content-text">
+                Market metrics provide insights into local market conditions, supply and demand dynamics, 
+                and market trends that affect property values and investment opportunities.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Days on Market (DOM)</h3>
+                    <p class="metric-definition">
+                        The average number of days properties stay listed before selling. Lower DOM indicates 
+                        strong demand and a seller's market, while higher DOM suggests a buyer's market.
+                    </p>
+                    <div class="metric-formula">
+                        DOM = Total Days on Market ÷ Number of Properties Sold
+                    </div>
+                    <div class="metric-example">
+                        Total of 1,200 days for 20 properties sold.<br>
+                        DOM = 1,200 ÷ 20 = 60 days
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Months of Inventory</h3>
+                    <p class="metric-definition">
+                        The time it would take to sell all current listings at the current sales pace. 
+                        This metric indicates supply and demand balance in the market.
+                    </p>
+                    <div class="metric-formula">
+                        Months of Inventory = Active Listings ÷ Monthly Sales Rate
+                    </div>
+                    <div class="metric-example">
+                        100 active listings, 20 sales per month.<br>
+                        Months of Inventory = 100 ÷ 20 = 5 months
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Absorption Rate</h3>
+                    <p class="metric-definition">
+                        The rate at which properties are sold or rented in a market. Higher absorption 
+                        rates indicate strong demand and potential for price appreciation.
+                    </p>
+                    <div class="metric-formula">
+                        Absorption Rate = Properties Sold ÷ Time Period
+                    </div>
+                    <div class="metric-example">
+                        60 properties sold in 6 months.<br>
+                        Absorption Rate = 60 ÷ 6 = 10 properties per month
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Vacancy Rate</h3>
+                    <p class="metric-definition">
+                        The percentage of rental properties that are vacant. Lower vacancy rates indicate 
+                        strong rental demand and pricing power for landlords.
+                    </p>
+                    <div class="metric-formula">
+                        Vacancy Rate = (Vacant Units ÷ Total Units) × 100
+                    </div>
+                    <div class="metric-example">
+                        50 vacant units out of 1,000 total units.<br>
+                        Vacancy Rate = (50 ÷ 1,000) × 100 = 5%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Financial Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Financial Performance Metrics</h2>
+            
+            <p class="content-text">
+                Financial metrics evaluate the economic performance and efficiency of real estate investments. 
+                These metrics help assess profitability, risk, and financial health.
+            </p>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Debt Service Coverage Ratio (DSCR)</h3>
+                    <p class="metric-definition">
+                        The ratio of net operating income to annual debt service. Lenders use this metric 
+                        to assess the property's ability to generate sufficient income to cover mortgage payments.
+                    </p>
+                    <div class="metric-formula">
+                        DSCR = NOI ÷ Annual Debt Service
+                    </div>
+                    <div class="metric-example">
+                        NOI of $35,000, annual debt service of $25,000.<br>
+                        DSCR = $35,000 ÷ $25,000 = 1.4
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Loan-to-Value Ratio (LTV)</h3>
+                    <p class="metric-definition">
+                        The ratio of loan amount to property value, expressed as a percentage. Lower LTV 
+                        ratios indicate less risk and may qualify for better loan terms.
+                    </p>
+                    <div class="metric-formula">
+                        LTV = (Loan Amount ÷ Property Value) × 100
+                    </div>
+                    <div class="metric-example">
+                        Loan amount of $300,000, property value of $400,000.<br>
+                        LTV = ($300,000 ÷ $400,000) × 100 = 75%
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Break-Even Ratio</h3>
+                    <p class="metric-definition">
+                        The percentage of gross income needed to cover all expenses including debt service. 
+                        Lower ratios indicate better cash flow potential and lower risk.
+                    </p>
+                    <div class="metric-formula">
+                        Break-Even Ratio = (Operating Expenses + Debt Service) ÷ Gross Income
+                    </div>
+                    <div class="metric-example">
+                        Operating expenses of $15,000, debt service of $25,000, gross income of $50,000.<br>
+                        Break-Even Ratio = ($15,000 + $25,000) ÷ $50,000 = 80%
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Equity Multiple</h3>
+                    <p class="metric-definition">
+                        The total return divided by the initial equity investment. This metric shows how 
+                        much money you get back for each dollar invested.
+                    </p>
+                    <div class="metric-formula">
+                        Equity Multiple = Total Return ÷ Initial Equity Investment
+                    </div>
+                    <div class="metric-example">
+                        Total return of $75,000, initial equity of $50,000.<br>
+                        Equity Multiple = $75,000 ÷ $50,000 = 1.5x
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Additional Terms -->
+        <div class="lesson-section">
+            <h2 class="section-title">Additional Real Estate Analysis Terms</h2>
+            
+            <p class="content-text">
+                Beyond the primary metrics, real estate analysis uses many additional terms and concepts. 
+                Understanding these terms is essential for comprehensive investment analysis.
+            </p>
+
+            <div class="category-section">
+                <h3 class="section-subtitle">Property Analysis Terms</h3>
+                <ul class="term-list">
+                    <li>
+                        <div class="term-name">Comparable Sales (Comps)</div>
+                        <div class="term-definition">Recently sold properties similar in size, condition, and location used to estimate property value.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Market Value</div>
+                        <div class="term-definition">The most probable price a property would sell for in a competitive market under normal conditions.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Investment Value</div>
+                        <div class="term-definition">The value of a property to a specific investor based on their investment criteria and goals.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Assessed Value</div>
+                        <div class="term-definition">The value assigned to a property by government assessors for tax purposes.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Replacement Cost</div>
+                        <div class="term-definition">The cost to rebuild a property with similar materials and quality in today's market.</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3 class="section-subtitle">Market Analysis Terms</h3>
+                <ul class="term-list">
+                    <li>
+                        <div class="term-name">Market Cycle</div>
+                        <div class="term-definition">The recurring pattern of market expansion, peak, contraction, and recovery in real estate markets.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Supply and Demand</div>
+                        <div class="term-definition">The relationship between available properties (supply) and buyer/renter interest (demand) that affects prices.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Market Absorption</div>
+                        <div class="term-definition">The rate at which available properties are sold or rented in a specific market area.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Market Equilibrium</div>
+                        <div class="term-definition">The point where supply and demand are balanced, resulting in stable prices.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Market Segmentation</div>
+                        <div class="term-definition">The division of a market into distinct groups based on property type, price range, or location.</div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="category-section">
+                <h3 class="section-subtitle">Financial Terms</h3>
+                <ul class="term-list">
+                    <li>
+                        <div class="term-name">Amortization</div>
+                        <div class="term-definition">The gradual repayment of a loan through regular payments that include both principal and interest.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Depreciation</div>
+                        <div class="term-definition">The gradual decrease in property value due to wear and tear, age, or obsolescence.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Leverage</div>
+                        <div class="term-definition">The use of borrowed money to increase the potential return on investment.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Appreciation</div>
+                        <div class="term-definition">The increase in property value over time due to market conditions, improvements, or inflation.</div>
+                    </li>
+                    <li>
+                        <div class="term-name">Equity</div>
+                        <div class="term-definition">The difference between the property's current value and the outstanding mortgage balance.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Best Practices -->
+        <div class="lesson-section">
+            <h2 class="section-title">Using Metrics Effectively</h2>
+            
+            <div class="success-box">
+                <h3>Best Practices for Metric Analysis:</h3>
+                <ul>
+                    <li><strong>Compare Similar Properties:</strong> Always compare metrics across similar properties in the same market</li>
+                    <li><strong>Consider Market Context:</strong> Metrics vary significantly by market, property type, and economic conditions</li>
+                    <li><strong>Use Multiple Metrics:</strong> No single metric tells the complete story - use several for comprehensive analysis</li>
+                    <li><strong>Account for Time:</strong> Consider how metrics change over time and market cycles</li>
+                    <li><strong>Verify Data Quality:</strong> Ensure the data used in calculations is accurate and current</li>
+                    <li><strong>Understand Limitations:</strong> Each metric has limitations and should be used appropriately</li>
+                    <li><strong>Consider Risk Factors:</strong> Metrics don't capture all risks - consider market, property, and management risks</li>
+                </ul>
+            </div>
+
+            <div class="warning-box">
+                <h3>Common Mistakes to Avoid:</h3>
+                <ul>
+                    <li><strong>Relying on Single Metrics:</strong> Using only one metric for investment decisions</li>
+                    <li><strong>Ignoring Market Context:</strong> Applying metrics without considering local market conditions</li>
+                    <li><strong>Using Outdated Data:</strong> Basing decisions on old or inaccurate information</li>
+                    <li><strong>Overlooking Expenses:</strong> Not including all relevant costs in calculations</li>
+                    <li><strong>Ignoring Qualitative Factors:</strong> Focusing only on numbers without considering property condition, location, etc.</li>
+                    <li><strong>Not Accounting for Risk:</strong> Failing to consider potential risks and uncertainties</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="lesson-section">
+            <h2 class="section-title">Conclusion</h2>
+
+            <p class="content-text">
+                Understanding real estate investment metrics is essential for making informed investment decisions. 
+                These quantitative tools provide objective data to evaluate properties, compare opportunities, 
+                and assess potential returns and risks.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Key Takeaways:</strong>
+                <ul>
+                    <li>Cash flow metrics are fundamental for income-producing properties</li>
+                    <li>Return metrics help compare different investment opportunities</li>
+                    <li>Value metrics assist in determining appropriate purchase prices</li>
+                    <li>Market metrics provide context for investment timing and location</li>
+                    <li>Financial metrics evaluate risk and financing considerations</li>
+                    <li>Use multiple metrics for comprehensive analysis</li>
+                    <li>Always consider market context and qualitative factors</li>
+                </ul>
+            </div>
+
+            <p class="content-text">
+                Master these metrics to become a more informed and successful real estate investor. Remember that 
+                metrics are tools to support your analysis, not substitutes for thorough due diligence and 
+                professional judgment.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %} 

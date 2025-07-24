@@ -1,0 +1,439 @@
+{% extends "base.html" %}
+
+{% block title %}HandMeHomes - My Messages{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    <div class="messages-header">
+        <h1><i class="fas fa-envelope"></i> My Support Messages</h1>
+        <p>View and manage your support tickets</p>
+        <div class="messages-actions">
+            <a href="{{ url_for('messages.create_message') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Message
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+        <div class="messages-grid">
+            {% for message in messages %}
+                <div class="message-card {% if message.unread_by_user %}unread{% endif %} priority-{{ message.priority }}">
+                    <div class="message-card-header">
+                        <h3 class="message-title">
+                            <a href="{{ url_for('messages.view_message', message_id=message.message_id) }}">
+                                {{ message.title }}
+                            </a>
+                        </h3>
+                        <div class="message-meta">
+                            <span class="message-status status-{{ message.status }}">
+                                {{ message.status.replace('_', ' ').title() }}
+                            </span>
+                            <span class="message-priority priority-{{ message.priority }}">
+                                {{ message.priority.title() }}
+                            </span>
+                            {% if message.unread_by_user %}
+                                <span class="unread-indicator">
+                                    <i class="fas fa-circle"></i> New Reply
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="message-body">
+                        <p>{{ message.body[:200] }}{% if message.body|length > 200 %}...{% endif %}</p>
+                    </div>
+                    
+                    <div class="message-card-footer">
+                        <div class="message-date">
+                            <i class="fas fa-clock"></i>
+                            {{ message.created_at|time_ago }}
+                        </div>
+                        <div class="message-actions">
+                            {% if message.last_updated != message.created_at %}
+                                <div class="message-updated">
+                                    <i class="fas fa-reply"></i>
+                                    Updated {{ message.last_updated|time_ago }}
+                                </div>
+                            {% endif %}
+                            <button class="btn btn-danger btn-sm delete-message" 
+                                    data-message-id="{{ message.message_id }}"
+                                    data-message-title="{{ message.title }}">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-inbox"></i>
+            </div>
+            <h2>No Messages Yet</h2>
+            <p>You haven't sent any support messages yet. Create your first message to get help from our support team.</p>
+            <a href="{{ url_for('messages.create_message') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Send Your First Message
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+.messages-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.messages-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.messages-header h1 {
+    color: black;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.messages-header h1 i {
+    color: black;
+}
+
+.messages-header p {
+    color: black;
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+.messages-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.messages-grid {
+    display: grid;
+    gap: 1.5rem;
+}
+
+.message-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.message-card:hover {
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.message-card.unread {
+    border-left: 4px solid #3b82f6;
+    background: linear-gradient(135deg, #fefefe, #f8fafc);
+}
+
+.message-card.priority-high {
+    border-left: 4px solid #f59e0b;
+}
+
+.message-card.priority-urgent {
+    border-left: 4px solid #ef4444;
+}
+
+.message-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.message-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.message-title a {
+    color: #1f2937;
+    text-decoration: none;
+}
+
+.message-title a:hover {
+    color: #3b82f6;
+}
+
+.message-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    align-items: flex-end;
+}
+
+.message-status, .message-priority {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-open {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.status-in-progress {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.status-resolved {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.status-closed {
+    background: #f3f4f6;
+    color: #374151;
+}
+
+.priority-low {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.priority-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.priority-high {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.unread-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #3b82f6;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.unread-indicator i {
+    font-size: 0.5rem;
+}
+
+.message-body {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.message-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #6b7280;
+    font-size: 0.875rem;
+    border-top: 1px solid #f3f4f6;
+    padding-top: 1rem;
+}
+
+.message-date, .message-updated {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.message-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: black;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: black;
+    margin-bottom: 1rem;
+}
+
+.empty-state h2 {
+    color: black;
+    margin-bottom: 1rem;
+}
+
+.empty-state p {
+    max-width: 500px;
+    margin: 0 auto 2rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .messages-container {
+        padding: 1rem;
+    }
+    
+    .messages-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+    
+    .message-card {
+        padding: 1rem;
+    }
+    
+    .message-card-header {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .message-meta {
+        flex-direction: row;
+        align-items: center;
+        align-self: flex-start;
+    }
+    
+    .message-card-footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+    
+    .message-actions {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+// Refresh unread count after viewing messages
+document.addEventListener('DOMContentLoaded', function() {
+    // Update unread count in header
+    setTimeout(function() {
+        if (typeof loadUnreadMessageCount === 'function') {
+            loadUnreadMessageCount();
+        }
+    }, 1000);
+    
+    // Handle delete message buttons
+    document.querySelectorAll('.delete-message').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const messageId = this.dataset.messageId;
+            const messageTitle = this.dataset.messageTitle;
+            
+            if (confirm(`Are you sure you want to delete the message "${messageTitle}"? This action cannot be undone.`)) {
+                deleteMessage(messageId);
+            }
+        });
+    });
+});
+
+function deleteMessage(messageId) {
+    fetch(`/messages/${messageId}/delete`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the message card from the DOM
+            const messageCard = document.querySelector(`[data-message-id="${messageId}"]`).closest('.message-card');
+            messageCard.style.opacity = '0';
+            setTimeout(() => {
+                messageCard.remove();
+                
+                // Check if no messages left, show empty state
+                const messagesGrid = document.querySelector('.messages-grid');
+                if (messagesGrid && messagesGrid.children.length === 0) {
+                    location.reload(); // Reload to show empty state
+                }
+            }, 300);
+            
+            // Update unread count
+            if (typeof loadUnreadMessageCount === 'function') {
+                loadUnreadMessageCount();
+            }
+        } else {
+            alert('Error deleting message: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error deleting message. Please try again.');
+    });
+}
+</script>
+{% endblock %} 

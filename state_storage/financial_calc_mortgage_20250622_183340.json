@@ -1,0 +1,23 @@
+{
+  "id": "financial_calc_mortgage_20250622_183340",
+  "type": "analysis_result",
+  "data": {
+    "monthly_payment": 1520.06,
+    "total_payment": 547220.13,
+    "total_interest": 247220.13,
+    "principal": 300000,
+    "annual_rate": 4.5,
+    "years": 30,
+    "monthly_rate": 0.00375,
+    "total_payments": 360
+  },
+  "created_at": "2025-06-22T18:33:40.214266",
+  "updated_at": "2025-06-22T18:33:40.214266",
+  "expires_at": "2025-06-22T20:33:40.214266",
+  "metadata": {
+    "calculation_type": "mortgage",
+    "calculated_at": "2025-06-22T18:33:40.214253",
+    "context": {}
+  },
+  "version": 1
+}

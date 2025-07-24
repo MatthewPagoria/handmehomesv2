@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+
+{% block title %}HandMeHomes - Create Message{% endblock %}
+
+{% block content %}
+<div class="create-message-container">
+    <div class="create-message-header">
+        <h1><i class="fas fa-plus"></i> Create Support Message</h1>
+        <p>Need help? Send us a message and we'll get back to you soon.</p>
+    </div>
+
+    <div class="create-message-form">
+        <form method="POST" action="{{ url_for('messages.create_message') }}">
+            <div class="form-group">
+                <label for="title">Subject</label>
+                <input type="text" id="title" name="title" class="form-control" required maxlength="200"
+                       placeholder="Brief description of your issue...">
+                <small class="form-text">Keep it concise and descriptive</small>
+            </div>
+
+            <div class="form-group">
+                <label for="priority">Priority</label>
+                <select id="priority" name="priority" class="form-control">
+                    <option value="low">Low - General question or minor issue</option>
+                    <option value="medium" selected>Medium - Standard support request</option>
+                    <option value="high">High - Issue affecting usage</option>
+                    <option value="urgent">Urgent - Critical issue requiring immediate attention</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="body">Message</label>
+                <textarea id="body" name="body" class="form-control" rows="8" required
+                          placeholder="Please describe your issue in detail. Include any relevant information such as: What you were trying to do, what happened instead, any error messages you saw, and steps to reproduce the issue."></textarea>
+                <small class="form-text">The more details you provide, the better we can help you</small>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn btn-secondary" id="cancel-button" 
+                        data-messages-url="{% if current_user.is_specific_admin() %}{{ url_for('messages.admin_messages') }}{% else %}{{ url_for('messages.user_messages') }}{% endif %}">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane"></i> Send Message
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="help-section">
+        <h3><i class="fas fa-info-circle"></i> Getting Help</h3>
+        <div class="help-cards">
+            <div class="help-card">
+                <h4><i class="fas fa-question-circle"></i> General Questions</h4>
+                <p>Questions about features, pricing, or how to use HandMeHomes</p>
+                <span class="priority-tag priority-low">Low Priority</span>
+            </div>
+            <div class="help-card">
+                <h4><i class="fas fa-bug"></i> Bug Reports</h4>
+                <p>Found something that's not working correctly? Let us know!</p>
+                <span class="priority-tag priority-medium">Medium Priority</span>
+            </div>
+            <div class="help-card">
+                <h4><i class="fas fa-exclamation-triangle"></i> Account Issues</h4>
+                <p>Problems with your account, billing, or subscription</p>
+                <span class="priority-tag priority-high">High Priority</span>
+            </div>
+            <div class="help-card">
+                <h4><i class="fas fa-fire"></i> Critical Issues</h4>
+                <p>System down, data loss, or security concerns</p>
+                <span class="priority-tag priority-urgent">Urgent</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.create-message-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.create-message-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.create-message-header h1 {
+    color: white;
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+}
+
+.create-message-header p {
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0.5rem 0 0 0;
+    font-size: 1.1rem;
+}
+
+.create-message-form {
+    background: white;
+    border-radius: 12px;
+    padding: 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e5e7eb;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    background: white;
+    color: #374151;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.form-control:invalid {
+    border-color: #ef4444;
+}
+
+.form-text {
+    display: block;
+    margin-top: 0.25rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 120px;
+    line-height: 1.5;
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: none;
+    cursor: pointer;
+    font-size: 0.95rem;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.help-section {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 2rem;
+    border: 1px solid #e5e7eb;
+}
+
+.help-section h3 {
+    color: #1f2937;
+    margin: 0 0 1.5rem 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.help-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.help-card {
+    background: white;
+    border-radius: 8px;
+    padding: 1.5rem;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.help-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.help-card h4 {
+    color: #1f2937;
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.help-card p {
+    color: #6b7280;
+    margin: 0 0 1rem 0;
+    line-height: 1.5;
+    font-size: 0.9rem;
+}
+
+.priority-tag {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.priority-low {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.priority-medium {
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+.priority-high {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.priority-urgent {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+@media (max-width: 768px) {
+    .create-message-container {
+        padding: 1rem;
+    }
+    
+    .create-message-form {
+        padding: 1.5rem;
+    }
+    
+    .help-cards {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .btn {
+        text-align: center;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-resize textarea
+    const textarea = document.getElementById('body');
+    textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight) + 'px';
+    });
+    
+    // Form validation
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(e) {
+        const title = document.getElementById('title').value.trim();
+        const body = document.getElementById('body').value.trim();
+        
+        if (!title || !body) {
+            e.preventDefault();
+            alert('Please fill in all required fields.');
+            return;
+        }
+        
+        if (title.length < 5) {
+            e.preventDefault();
+            alert('Subject must be at least 5 characters long.');
+            return;
+        }
+        
+        if (body.length < 20) {
+            e.preventDefault();
+            alert('Message must be at least 20 characters long.');
+            return;
+        }
+    });
+    
+    // Character counter for title
+    const titleInput = document.getElementById('title');
+    const titleGroup = titleInput.closest('.form-group');
+    const titleCounter = document.createElement('small');
+    titleCounter.className = 'form-text character-counter';
+    titleGroup.appendChild(titleCounter);
+    
+    function updateTitleCounter() {
+        const current = titleInput.value.length;
+        const max = 200;
+        titleCounter.textContent = `${current}/${max} characters`;
+        titleCounter.style.color = current > max * 0.9 ? '#ef4444' : '#6b7280';
+    }
+    
+    titleInput.addEventListener('input', updateTitleCounter);
+    updateTitleCounter();
+    
+    // Handle cancel button
+    const cancelButton = document.getElementById('cancel-button');
+    cancelButton.addEventListener('click', function() {
+        window.location.href = this.dataset.messagesUrl;
+    });
+});
+</script>
+{% endblock %} 

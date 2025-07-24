@@ -1,0 +1,198 @@
+{% extends "auth/base_auth.html" %}
+
+{% block title %}HandMeHomes - Profile{% endblock %}
+
+{% block auth_title %}Your Profile{% endblock %}
+
+{% block content %}
+<div class="profile-container">
+    <div class="profile-section">
+        <h3>Account Information</h3>
+        <div class="profile-info">
+            <div class="info-row">
+                <div class="info-label">Username:</div>
+                <div class="info-value">{{ current_user.username }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Email:</div>
+                <div class="info-value">{{ current_user.email }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Name:</div>
+                <div class="info-value">
+                    {% if current_user.first_name or current_user.last_name %}
+                        {{ current_user.first_name }} {{ current_user.last_name }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Member Since:</div>
+                <div class="info-value">{{ current_user.created_at.strftime('%B %d, %Y') }}</div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Last Login:</div>
+                <div class="info-value">
+                    {% if current_user.last_login %}
+                        {{ current_user.last_login.strftime('%B %d, %Y at %H:%M') }}
+                    {% else %}
+                        Not available
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Phone Number:</div>
+                <div class="info-value">
+                    {% if current_user.phone_number %}
+                        {{ current_user.phone_number }}
+                    {% else %}
+                        Not provided
+                    {% endif %}
+                </div>
+            </div>
+            <div class="info-row">
+                <div class="info-label">Searches Today:</div>
+                <div class="info-value">{{ current_user.search_count }} / {{ current_user.search_cap }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="profile-section">
+        <h3>Update Phone Number</h3>
+        <p class="section-description">Add or update your phone number to receive SMS notifications for matching properties in the Property Scanner.</p>
+        <form method="POST" action="{{ url_for('user.update_phone') }}" class="phone-form">
+
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input type="tel" id="phone_number" name="phone_number" class="form-control" 
+                       value="{{ current_user.phone_number }}" placeholder="e.g., +1 (555) 123-4567">
+                <small class="form-text text-muted">Enter your phone number in international format (e.g., +1 for US numbers).</small>
+            </div>
+            <button type="submit" class="action-btn">
+                <i class="fas fa-save"></i> Save Phone Number
+            </button>
+        </form>
+    </div>
+
+    <div class="profile-section">
+        <h3>Account Actions</h3>
+        <div class="profile-actions">
+            <a href="{{ url_for('user.saved_properties') }}" class="action-btn">
+                <i class="fas fa-bookmark"></i> View Saved Properties
+            </a>
+            <a href="{{ url_for('property_scanner.property_scanner_page') }}" class="action-btn">
+                <i class="fas fa-search-dollar"></i> Property Scanner
+            </a>
+            <a href="https://dev-7tiy508e2jxo7yxu.us.auth0.com/user/account" target="_blank" class="action-btn">
+                <i class="fas fa-user-cog"></i> Manage Account
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-container {
+        margin-top: 20px;
+    }
+
+    .profile-section {
+        margin-bottom: 30px;
+        background-color: #f9f9f9;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .profile-section h3 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: #333;
+        border-bottom: 1px solid #ddd;
+        padding-bottom: 10px;
+    }
+
+    .section-description {
+        margin-bottom: 15px;
+        color: #666;
+    }
+
+    .profile-info {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .info-row {
+        display: flex;
+        align-items: center;
+    }
+
+    .info-label {
+        font-weight: 600;
+        width: 120px;
+        color: #555;
+    }
+
+    .info-value {
+        flex: 1;
+    }
+
+    .profile-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background-color: #4a6cf7;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        transition: background-color 0.3s;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .action-btn:hover {
+        background-color: #3a5bd9;
+    }
+
+    .phone-form {
+        margin-top: 15px;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 500;
+    }
+
+    .form-control {
+        width: 100%;
+        max-width: 300px;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .form-text {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    .text-muted {
+        color: #6c757d;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,611 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+
+body { 
+    background: #ffffff; 
+    color: #111827; 
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.faq-page { 
+    padding: 2rem 0; 
+    min-height: 100vh; 
+    background: #ffffff; 
+}
+
+.container { 
+    max-width: 1200px; 
+    margin: 0 auto; 
+    padding: 0 2rem; 
+}
+
+.page-header { 
+    text-align: center; 
+    margin-bottom: 3rem; 
+}
+
+.page-title { 
+    font-size: 3rem; 
+    font-weight: 800; 
+    color: #111827; 
+    margin-bottom: 1rem; 
+    letter-spacing: -0.025em; 
+    position: relative; 
+}
+
+.page-title::after { 
+    content: ''; 
+    position: absolute; 
+    bottom: -10px; 
+    left: 50%; 
+    transform: translateX(-50%); 
+    width: 80px; 
+    height: 3px; 
+    background: #111827; 
+    border-radius: 2px; 
+}
+
+.page-subtitle { 
+    font-size: 1.25rem; 
+    color: #374151; 
+    max-width: 600px; 
+    margin: 0 auto; 
+    line-height: 1.6; 
+    font-weight: 400; 
+}
+
+.faq-section { 
+    margin-bottom: 3rem; 
+}
+
+.faq-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); 
+    gap: 2rem; 
+}
+
+.faq-card { 
+    background: #ffffff; 
+    border: 2px solid #111827; 
+    border-radius: var(--border-radius-xl); 
+    padding: 2rem; 
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); 
+    transition: all 0.3s; 
+    position: relative; 
+    overflow: hidden; 
+}
+
+.faq-card::before { 
+    content: ''; 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    height: 3px; 
+    background: #111827; 
+}
+
+.faq-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15); 
+}
+
+.faq-title { 
+    font-size: 1.25rem; 
+    font-weight: 700; 
+    color: #111827; 
+    margin-bottom: 1rem; 
+    display: flex; 
+    align-items: center; 
+    gap: 0.75rem; 
+}
+
+.faq-content { 
+    color: #374151; 
+    font-size: 1rem; 
+    line-height: 1.6; 
+    margin-bottom: 1.5rem; 
+}
+
+.faq-questions { 
+    list-style: none; 
+    padding: 0; 
+    margin: 0; 
+}
+
+.faq-questions li { 
+    margin-bottom: 1rem; 
+}
+
+.faq-question { 
+    color: #111827; 
+    text-decoration: none; 
+    font-size: 0.95rem; 
+    font-weight: 500;
+    transition: all 0.3s; 
+    display: block; 
+    padding: 0.75rem; 
+    border: 1px solid #e5e7eb; 
+    border-radius: 8px;
+    background: #f9fafb;
+    cursor: pointer;
+}
+
+.faq-question:hover { 
+    color: #000000; 
+    background: #f3f4f6; 
+    border-color: #111827;
+}
+
+.faq-answer {
+    display: none;
+    padding: 1rem;
+    margin-top: 0.5rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #374151;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+.faq-answer.show {
+    display: block;
+}
+
+.contact-section { 
+    background: #ffffff; 
+    border: 2px solid #111827; 
+    border-radius: var(--border-radius-xl); 
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); 
+    padding: 2rem; 
+    text-align: center; 
+    position: relative; 
+}
+
+.contact-section::before { 
+    content: ''; 
+    position: absolute; 
+    top: 0; 
+    left: 0; 
+    right: 0; 
+    height: 3px; 
+    background: #111827; 
+}
+
+.contact-title { 
+    font-size: 1.5rem; 
+    font-weight: 700; 
+    color: #111827; 
+    margin-bottom: 1rem; 
+}
+
+.contact-description { 
+    color: #374151; 
+    font-size: 1.1rem; 
+    margin-bottom: 1.5rem; 
+}
+
+.contact-btn { 
+    background: #111827; 
+    border: none; 
+    border-radius: 8px; 
+    padding: 1rem 2rem; 
+    color: #ffffff; 
+    font-size: 1rem; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.3s; 
+    text-decoration: none; 
+    display: inline-block; 
+}
+
+.contact-btn:hover { 
+    background: #000000; 
+    transform: translateY(-1px); 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .faq-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .faq-card {
+        padding: 1.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="faq-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Frequently Asked Questions</h1>
+            <p class="page-subtitle">Comprehensive answers to all your questions about HandMeHomes real estate investment platform.</p>
+        </div>
+        
+        <div class="faq-section">
+            <div class="faq-grid">
+                <!-- Getting Started -->
+                <div class="faq-card">
+                    <h3 class="faq-title">🚀 Getting Started</h3>
+                    <p class="faq-content">Everything you need to know about setting up your account and using HandMeHomes for the first time.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I create an account?</div>
+                            <div class="faq-answer">
+                                Creating an account with HandMeHomes is simple and secure. Click the "Sign Up" button in the top right corner of our homepage. You'll need to provide your email address, create a strong password, and verify your email. Once verified, you can immediately start exploring properties and using our investment analysis tools. We use industry-standard encryption to protect your personal information, and we never share your data with third parties without your explicit consent.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What information do I need to get started?</div>
+                            <div class="faq-answer">
+                                To get started with HandMeHomes, you'll need: 1) A valid email address for account creation and communication, 2) Basic personal information (name, location), 3) Investment preferences and goals to help us personalize your experience. For advanced features, you may also want to provide: investment budget range, preferred property types, target markets, and risk tolerance. All information is optional beyond the basic account requirements, and you can update your preferences at any time in your profile settings.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I search for properties?</div>
+                            <div class="faq-answer">
+                                Our property search is designed to be intuitive and powerful. Use the main search bar to enter a city, zip code, or neighborhood. You can then filter results by price range, property type, number of bedrooms/bathrooms, and investment criteria like cash flow potential or cap rate. Our advanced filters allow you to search by specific investment metrics, property condition, and market indicators. Save your favorite searches to get notified when new properties match your criteria. You can also use our ZIP code search feature for targeted market analysis.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Can I use HandMeHomes on mobile?</div>
+                            <div class="faq-answer">
+                                Yes! HandMeHomes is fully responsive and works seamlessly on all devices including smartphones and tablets. Our mobile interface is optimized for touch navigation and provides the same powerful features as the desktop version. You can search properties, view detailed analysis, save favorites, and access all investment tools from your mobile device. The platform automatically adjusts to your screen size, ensuring an optimal viewing experience whether you're on a phone, tablet, or desktop computer.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Is there a mobile app available?</div>
+                            <div class="faq-answer">
+                                Currently, HandMeHomes is a web-based platform that works perfectly on all mobile browsers. We're developing native mobile apps for iOS and Android that will provide enhanced features like push notifications, offline access to saved properties, and advanced mobile-specific functionality. The web version will continue to be fully supported and updated. Sign up for our newsletter to be notified when mobile apps become available.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Property Analysis -->
+                <div class="faq-card">
+                    <h3 class="faq-title">📊 Property Analysis</h3>
+                    <p class="faq-content">Deep dive into our property analysis tools and investment metrics.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How accurate are the property valuations?</div>
+                            <div class="faq-answer">
+                                Our property valuations use advanced algorithms that combine multiple data sources including recent sales, market trends, property characteristics, and local market conditions. While we strive for accuracy, valuations are estimates and should be used as one component of your investment decision-making process. We recommend comparing our estimates with professional appraisals, local market knowledge, and your own due diligence. Our accuracy rates typically fall within 5-10% of actual sale prices, but this can vary by market and property type.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What is cash flow analysis?</div>
+                            <div class="faq-answer">
+                                Cash flow analysis is the process of calculating the net income generated by a rental property after all expenses. It's the foundation of real estate investing and determines whether a property generates positive or negative monthly income. Our cash flow analysis includes: rental income, mortgage payments, property taxes, insurance, maintenance costs, property management fees, vacancy allowances, and other operating expenses. Positive cash flow means the property pays for itself and generates income, while negative cash flow requires you to pay out of pocket each month. We provide detailed breakdowns and projections to help you make informed investment decisions.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I calculate ROI?</div>
+                            <div class="faq-answer">
+                                Return on Investment (ROI) measures the efficiency and profitability of your investment. We calculate multiple ROI metrics: 1) Cash-on-Cash Return: Annual cash flow divided by total cash invested, 2) Total ROI: Includes both cash flow and appreciation over time, 3) Annualized ROI: Converts multi-year returns to an annual basis for comparison. Our ROI calculator considers purchase price, down payment, closing costs, renovation expenses, rental income, operating expenses, and projected appreciation. This gives you a comprehensive view of potential returns and helps compare different investment opportunities.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What factors affect property values?</div>
+                            <div class="faq-answer">
+                                Property values are influenced by numerous factors: 1) Location: Proximity to amenities, schools, employment centers, and transportation, 2) Market conditions: Supply and demand, interest rates, economic growth, 3) Property characteristics: Size, condition, age, layout, features, 4) Neighborhood factors: Crime rates, school quality, development plans, 5) Economic indicators: Employment growth, population trends, income levels, 6) Government policies: Zoning changes, tax policies, infrastructure projects. Our analysis incorporates these factors to provide comprehensive property valuations and market insights.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do you determine rental estimates?</div>
+                            <div class="faq-answer">
+                                Our rental estimates are based on comprehensive market analysis including: 1) Recent rental transactions in the area, 2) Property characteristics and amenities, 3) Market demand and vacancy rates, 4) Seasonal trends and market cycles, 5) Comparable property analysis, 6) Local economic factors affecting rental demand. We use machine learning algorithms that continuously learn from market data to improve accuracy. Estimates are updated regularly to reflect current market conditions. However, actual rental rates may vary based on property condition, marketing strategy, and tenant screening.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Account & Billing -->
+                <div class="faq-card">
+                    <h3 class="faq-title">💳 Account & Billing</h3>
+                    <p class="faq-content">Manage your account, subscription, and billing information.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I update my profile?</div>
+                            <div class="faq-answer">
+                                You can update your profile at any time by clicking on your name in the top right corner and selecting "Profile Settings." Here you can modify: personal information, contact details, investment preferences, notification settings, and privacy options. Changes are saved automatically, and you'll receive a confirmation email for security-sensitive updates like email address or password changes. Your profile information helps us personalize your experience and provide more relevant property recommendations and market insights.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What subscription plans are available?</div>
+                            <div class="faq-answer">
+                                HandMeHomes offers several subscription tiers: 1) Free Plan: Basic property search and limited analysis tools, 2) Starter Plan ($29/month): Enhanced search, detailed property analysis, and basic investment metrics, 3) Professional Plan ($79/month): Advanced analytics, market insights, unlimited property searches, and priority support, 4) Enterprise Plan ($199/month): Custom solutions, API access, dedicated support, and advanced reporting. All plans include our core property search and basic analysis features. Higher tiers provide more detailed metrics, advanced tools, and priority customer support.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I cancel my subscription?</div>
+                            <div class="faq-answer">
+                                You can cancel your subscription at any time through your account settings. Go to "Billing & Subscription" in your profile, and you'll see a "Cancel Subscription" option. Cancellation takes effect at the end of your current billing period, and you'll continue to have access to all features until then. We don't charge cancellation fees, and you can reactivate your subscription at any time. If you're experiencing issues or have concerns, please contact our support team before canceling - we're often able to resolve problems or adjust your plan to better meet your needs.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Is my payment information secure?</div>
+                            <div class="faq-answer">
+                                Absolutely. We use industry-standard SSL encryption and PCI DSS compliance to protect your payment information. We partner with Stripe, a leading payment processor trusted by millions of businesses worldwide. Your credit card information is never stored on our servers - it's securely processed by Stripe. We only store the last four digits of your card for identification purposes. All transactions are encrypted and secure. We also offer additional security features like two-factor authentication for your account. Your financial security is our top priority.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Can I change my subscription plan?</div>
+                            <div class="faq-answer">
+                                Yes, you can upgrade or downgrade your subscription plan at any time. Go to "Billing & Subscription" in your account settings and select "Change Plan." Upgrades take effect immediately, and you'll be charged the prorated difference. Downgrades take effect at the end of your current billing period. You can also switch between monthly and annual billing cycles. Annual plans offer a discount compared to monthly billing. All plan changes are processed securely and you'll receive email confirmation of any changes to your subscription.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Data & Accuracy -->
+                <div class="faq-card">
+                    <h3 class="faq-title">📈 Data & Accuracy</h3>
+                    <p class="faq-content">Learn about our data sources, accuracy, and how information is collected.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Where does the property data come from?</div>
+                            <div class="faq-answer">
+                                Our property data comes from multiple reliable sources including: 1) Multiple Listing Services (MLS) across different regions, 2) Public records and county assessor databases, 3) Real estate websites and platforms, 4) Government databases and public records, 5) Direct partnerships with real estate professionals and agencies. We aggregate and cross-reference data from these sources to ensure accuracy and completeness. Our data collection process is automated and updated regularly to provide the most current information available. We also have quality control measures in place to verify data accuracy.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How often is the data updated?</div>
+                            <div class="faq-answer">
+                                Data update frequency varies by type: 1) Property listings: Updated in real-time as new properties come on the market, 2) Sales data: Updated daily with new transactions, 3) Market trends and analytics: Updated weekly to reflect current market conditions, 4) Rental data: Updated monthly based on new rental transactions, 5) Economic indicators: Updated as new data becomes available from government sources. Our system continuously monitors for new data and updates automatically. You can see the last update timestamp on most data points to ensure you're working with current information.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Are the rental estimates accurate?</div>
+                            <div class="faq-answer">
+                                Our rental estimates are based on comprehensive market analysis and typically fall within 10-15% of actual rental rates. However, accuracy can vary based on: 1) Market conditions and data availability, 2) Property condition and unique features, 3) Seasonal rental market fluctuations, 4) Local market dynamics and competition. We recommend using our estimates as a starting point and conducting additional research including: checking local rental listings, consulting with property managers, and considering property-specific factors. Our estimates are most accurate in markets with good data coverage and stable rental conditions.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do you calculate market trends?</div>
+                            <div class="faq-answer">
+                                Market trends are calculated using sophisticated algorithms that analyze: 1) Historical sales data over multiple time periods, 2) Price movements and appreciation rates, 3) Supply and demand indicators, 4) Economic factors affecting the market, 5) Seasonal patterns and cyclical trends. We use statistical models including moving averages, regression analysis, and machine learning to identify patterns and predict future trends. Our trend analysis considers both short-term fluctuations and long-term market cycles. We also factor in local economic indicators, population growth, and development patterns to provide comprehensive market insights.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What's the difference between market value and investment value?</div>
+                            <div class="faq-answer">
+                                Market value is what a property would sell for in the current market, while investment value considers the property's potential as an income-generating asset. Investment value factors in: 1) Rental income potential, 2) Operating expenses and cash flow, 3) Appreciation potential, 4) Tax benefits and deductions, 5) Risk factors and market stability. A property might have a high market value but low investment value if rental rates don't support the purchase price. Conversely, a property with moderate market value might have excellent investment value if it generates strong cash flow and has appreciation potential. Our analysis provides both perspectives to help you make informed decisions.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Investment Tools -->
+                <div class="faq-card">
+                    <h3 class="faq-title">🛠️ Investment Tools</h3>
+                    <p class="faq-content">Learn about our comprehensive investment analysis tools and calculators.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What investment tools are available?</div>
+                            <div class="faq-answer">
+                                HandMeHomes provides a comprehensive suite of investment tools: 1) Cash Flow Analysis: Detailed monthly and annual cash flow calculations, 2) ROI Calculator: Multiple return metrics including cash-on-cash and total ROI, 3) Market Insights: Market cycle analysis and trend identification, 4) Investment Metrics: Cap rate, gross rent multiplier, and other key ratios, 5) Property Comparison: Side-by-side analysis of multiple properties, 6) Sensitivity Analysis: How changes in assumptions affect returns, 7) Market Research: Local market data and economic indicators. These tools help you evaluate properties from multiple angles and make data-driven investment decisions.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I use the cash flow calculator?</div>
+                            <div class="faq-answer">
+                                Our cash flow calculator is designed to be user-friendly yet comprehensive. Enter the property purchase price, down payment, and financing terms. Then input expected rental income and all operating expenses including: property taxes, insurance, maintenance, property management, utilities, and vacancy allowances. The calculator will show you: monthly and annual cash flow, cash-on-cash return, and a detailed breakdown of income and expenses. You can adjust any inputs to see how changes affect your cash flow. The calculator also includes sensitivity analysis to show how variations in key factors impact your returns.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What is a good cap rate?</div>
+                            <div class="faq-answer">
+                                Cap rates vary significantly by market and property type. Generally: 1) 4-6%: High-demand markets with strong appreciation potential (coastal cities, major metros), 2) 6-8%: Balanced markets with moderate appreciation and cash flow, 3) 8-10%: Value markets with strong cash flow but lower appreciation, 4) 10%+: Higher-risk markets or properties requiring significant work. However, cap rate alone isn't enough - consider: market stability, appreciation potential, property condition, and your investment goals. A lower cap rate in a growing market might be better than a higher cap rate in a declining area. Our analysis provides context for cap rates in your target markets.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How accurate are the investment projections?</div>
+                            <div class="faq-answer">
+                                Investment projections are estimates based on current data and assumptions. Accuracy depends on: 1) Data quality and market conditions, 2) Assumptions about future performance, 3) Market volatility and economic factors, 4) Property-specific variables. We use conservative estimates and provide ranges rather than single numbers. Our projections include: best-case, worst-case, and most-likely scenarios. We also provide sensitivity analysis showing how changes in key factors affect returns. Remember that projections are tools for comparison and planning, not guarantees. Always conduct thorough due diligence and consider multiple scenarios when making investment decisions.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Can I compare multiple properties?</div>
+                            <div class="faq-answer">
+                                Yes! Our property comparison tool allows you to analyze multiple properties side-by-side. You can compare: purchase prices, cash flow potential, ROI metrics, market indicators, and investment characteristics. The comparison tool highlights key differences and helps you identify the best investment opportunities. You can save comparison sets and share them with partners or advisors. The tool also provides a scoring system based on your investment criteria to help rank properties. This feature is especially valuable when evaluating multiple properties in the same market or comparing different markets for investment opportunities.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Market Analysis -->
+                <div class="faq-card">
+                    <h3 class="faq-title">📊 Market Analysis</h3>
+                    <p class="faq-content">Understanding market cycles, trends, and investment timing.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I identify market cycles?</div>
+                            <div class="faq-answer">
+                                Market cycles typically follow four phases: 1) Recovery: Low prices, high inventory, negative sentiment, 2) Expansion: Rising prices, decreasing inventory, positive sentiment, 3) Peak: High prices, low inventory, extremely positive sentiment, 4) Contraction: Declining prices, increasing inventory, negative sentiment. Our market analysis tools track: price trends, inventory levels, days on market, and market sentiment indicators. We provide cycle position analysis for each market, helping you understand where you are in the cycle and what this means for investment timing. The key is to buy during recovery/early expansion and be cautious during peak phases.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What are the best markets for investment?</div>
+                            <div class="faq-answer">
+                                The best markets depend on your investment strategy: 1) Cash Flow Markets: Areas with strong rental demand and reasonable prices, 2) Appreciation Markets: Growing areas with strong economic fundamentals, 3) Value Markets: Areas with potential for improvement and growth. Our market analysis identifies: employment growth, population trends, income levels, development patterns, and market stability. We rank markets based on multiple factors and provide detailed analysis of each area. Consider: your investment goals, risk tolerance, management preferences, and market knowledge. Diversification across different markets can also reduce risk and improve overall returns.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do economic factors affect real estate?</div>
+                            <div class="faq-answer">
+                                Economic factors significantly impact real estate markets: 1) Interest Rates: Lower rates increase buying power and demand, 2) Employment: Job growth drives population and housing demand, 3) Income Levels: Higher incomes support higher property values, 4) Population Growth: More people need more housing, 5) Economic Development: New businesses and infrastructure increase property values. Our analysis tracks these factors and their impact on local markets. We provide economic indicators and trend analysis to help you understand how broader economic conditions affect your investment decisions. This helps you identify markets that are likely to perform well in different economic scenarios.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What are leading market indicators?</div>
+                            <div class="faq-answer">
+                                Leading indicators predict future market changes: 1) Building Permits: Future supply coming to market, 2) Employment Growth: Future demand for housing, 3) Population Migration: Shifting demand patterns, 4) Interest Rate Trends: Future buying power changes, 5) Economic Development: Future market growth potential. Our market analysis tracks these indicators and provides trend analysis. We also monitor: days on market, price-to-rent ratios, and market sentiment indicators. These help you identify markets that are likely to appreciate or decline before the changes become obvious. This gives you a competitive advantage in timing your investments.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I time my investments?</div>
+                            <div class="faq-answer">
+                                Investment timing involves: 1) Market Cycle Position: Buy during recovery/early expansion, 2) Economic Indicators: Invest when fundamentals are strong, 3) Property-Specific Factors: Buy when properties are undervalued, 4) Personal Factors: Invest when you have capital and time available. Our tools help you identify optimal timing by analyzing: market cycles, economic trends, property valuations, and market sentiment. However, perfect timing is difficult - focus on buying quality properties in good markets rather than trying to time the market perfectly. Dollar-cost averaging (investing consistently over time) can also reduce timing risk.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Legal & Compliance -->
+                <div class="faq-card">
+                    <h3 class="faq-title">⚖️ Legal & Compliance</h3>
+                    <p class="faq-content">Important legal information and compliance requirements.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What are the legal requirements for real estate investing?</div>
+                            <div class="faq-answer">
+                                Legal requirements vary by location and investment type: 1) Business Structure: Consider LLC, corporation, or partnership for liability protection, 2) Licensing: Some states require real estate licenses for certain activities, 3) Tax Compliance: Proper reporting of rental income and expenses, 4) Landlord-Tenant Laws: Understanding local rental regulations, 5) Zoning and Land Use: Ensuring properties can be used as intended. We recommend consulting with: real estate attorneys, tax professionals, and local real estate professionals. Our platform provides educational resources, but we cannot provide legal advice. Always conduct thorough due diligence and seek professional guidance for legal matters.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I handle tenant screening legally?</div>
+                            <div class="faq-answer">
+                                Legal tenant screening must comply with Fair Housing Laws and local regulations: 1) Application Process: Use consistent criteria for all applicants, 2) Background Checks: Obtain proper consent and follow FCRA guidelines, 3) Credit Reports: Follow legal requirements for credit checks, 4) Discrimination: Avoid discrimination based on protected characteristics, 5) Documentation: Keep detailed records of screening decisions. We recommend: using professional property managers, consulting with legal professionals, and staying updated on local laws. Our platform provides educational resources on tenant screening best practices, but always ensure compliance with current laws and regulations.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What tax implications should I consider?</div>
+                            <div class="faq-answer">
+                                Real estate investing has significant tax implications: 1) Rental Income: Taxable income subject to federal and state taxes, 2) Depreciation: Tax deduction for property wear and tear, 3) Deductions: Mortgage interest, property taxes, maintenance, and management fees, 4) Capital Gains: Tax on property appreciation when sold, 5) 1031 Exchanges: Tax-deferred exchanges for investment properties. Tax laws are complex and change frequently. We recommend: consulting with qualified tax professionals, keeping detailed records, and understanding current tax laws. Our platform provides educational resources, but we cannot provide tax advice. Always seek professional guidance for tax matters.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Do I need insurance for my investment properties?</div>
+                            <div class="faq-answer">
+                                Yes, insurance is essential for investment properties: 1) Property Insurance: Covers damage to the building and structures, 2) Liability Insurance: Protects against lawsuits from tenants or visitors, 3) Loss of Income: Covers lost rent during repairs, 4) Umbrella Policy: Additional liability protection, 5) Flood/Earthquake: Additional coverage for specific risks. Insurance requirements vary by location and property type. We recommend: working with insurance professionals who understand investment properties, comparing multiple quotes, and ensuring adequate coverage. Our platform provides educational resources on insurance requirements, but always consult with insurance professionals for specific recommendations.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What are the risks of real estate investing?</div>
+                            <div class="faq-answer">
+                                Real estate investing involves several risks: 1) Market Risk: Property values can decline, 2) Liquidity Risk: Properties can be difficult to sell quickly, 3) Tenant Risk: Vacancy, non-payment, or property damage, 4) Maintenance Risk: Unexpected repair costs, 5) Legal Risk: Lawsuits, regulatory changes, 6) Economic Risk: Interest rate changes, economic downturns. Risk mitigation strategies include: diversification, proper due diligence, adequate insurance, professional management, and maintaining cash reserves. Our platform helps you identify and assess risks, but always conduct thorough research and consider consulting with professionals before making investment decisions.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Technical Support -->
+                <div class="faq-card">
+                    <h3 class="faq-title">🔧 Technical Support</h3>
+                    <p class="faq-content">Get help with technical issues and platform features.</p>
+                    <ul class="faq-questions">
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I reset my password?</div>
+                            <div class="faq-answer">
+                                To reset your password, click "Forgot Password" on the login page. Enter your email address, and we'll send you a secure link to create a new password. The link expires after 24 hours for security. If you don't receive the email, check your spam folder. For additional security, we recommend: using a strong, unique password, enabling two-factor authentication, and never sharing your login credentials. If you continue to have issues, contact our support team. We can also help you set up additional security features to protect your account.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">Why can't I access certain features?</div>
+                            <div class="faq-answer">
+                                Feature access depends on your subscription plan and account status. Some features require: 1) Active subscription, 2) Complete profile information, 3) Email verification, 4) Specific plan tier. Check your subscription status in account settings. If you believe you should have access to a feature, try: refreshing the page, clearing your browser cache, or logging out and back in. If issues persist, contact our support team with details about the specific feature and your account information. We'll help you resolve access issues quickly.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I export my data?</div>
+                            <div class="faq-answer">
+                                You can export your data in several formats: 1) Property Lists: Export saved properties as CSV or PDF, 2) Analysis Reports: Download detailed property analysis reports, 3) Market Data: Export market research and trend analysis, 4) Account Data: Download your profile and preferences. Export options are available in your account settings and on individual property pages. Data exports include all information you've saved and analyzed. We maintain your data privacy and never share your information with third parties without your consent. Contact support if you need help with specific export formats or large data sets.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">What browsers are supported?</div>
+                            <div class="faq-answer">
+                                HandMeHomes works on all modern browsers including: Chrome (recommended), Firefox, Safari, and Edge. We recommend using the latest version of your browser for optimal performance and security. The platform is fully responsive and works on desktop, tablet, and mobile devices. If you experience issues, try: updating your browser, clearing cache and cookies, or using a different browser. Some features may work better on certain browsers due to differences in how they handle modern web technologies. Contact support if you continue to have browser-specific issues.
+                            </div>
+                        </li>
+                        <li>
+                            <div class="faq-question" onclick="toggleAnswer(this)">How do I report a bug or issue?</div>
+                            <div class="faq-answer">
+                                To report bugs or technical issues: 1) Use the "Contact Support" feature in your account, 2) Include detailed information about the issue, 3) Provide screenshots if possible, 4) Describe steps to reproduce the problem, 5) Include your browser and device information. Our technical team reviews all reports and works to resolve issues quickly. For urgent issues affecting your ability to use the platform, contact support immediately. We also welcome feedback and suggestions for new features. Your input helps us improve the platform for all users.
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="contact-section">
+            <h2 class="contact-title">Still Have Questions?</h2>
+            <p class="contact-description">Can't find what you're looking for? Our support team is here to help with any questions about HandMeHomes.</p>
+            <a href="{{ url_for('messages.user_messages') }}" class="contact-btn">Contact Support</a>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAnswer(element) {
+    const answer = element.nextElementSibling;
+    const isVisible = answer.classList.contains('show');
+    
+    // Close all other answers
+    document.querySelectorAll('.faq-answer').forEach(ans => {
+        ans.classList.remove('show');
+    });
+    
+    // Toggle current answer
+    if (!isVisible) {
+        answer.classList.add('show');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Add smooth animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all cards for animation
+    document.querySelectorAll('.faq-card, .contact-section').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %} 

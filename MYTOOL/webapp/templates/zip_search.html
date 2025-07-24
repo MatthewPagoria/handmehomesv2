@@ -1,0 +1,1114 @@
+{% extends "base.html" %}
+
+{% block title %}ZIP Market Analysis - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+/* ============================================================================
+   HANDMEHOMES ZIP SEARCH - ULTRA PROFESSIONAL BLACK GRID THEME
+   ============================================================================ */
+
+:root {
+    --primary-black: #0f0f0f;
+    --secondary-black: #1a1a1a;
+    --tertiary-black: #2a2a2a;
+    --accent-blue: #3b82f6;
+    --accent-blue-dark: #1d4ed8;
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --danger-red: #ef4444;
+    --text-white: #ffffff;
+    --text-gray-100: #f3f4f6;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --text-gray-500: #6b7280;
+    --text-gray-600: #4b5563;
+    --text-gray-700: #374151;
+    --text-gray-800: #1f2937;
+    --text-gray-900: #111827;
+    --border-gray: #374151;
+    --border-light: #4b5563;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-xl: 16px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.zip-search-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.zip-search-page .container {
+    position: relative;
+    z-index: 2;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ============================================================================
+   PAGE HEADER
+   ============================================================================ */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 1rem;
+    letter-spacing: -0.025em;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* ============================================================================
+   USAGE DISPLAY
+   ============================================================================ */
+
+.usage-display {
+    margin-bottom: 2rem;
+}
+
+.usage-card {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    position: relative;
+    overflow: hidden;
+}
+
+.usage-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+}
+
+.usage-card h5 {
+    color: #111827;
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.usage-stats {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: #111827;
+}
+
+.usage-limit {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.usage-reset {
+    color: #9ca3af;
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+/* ============================================================================
+   MAIN SEARCH FORM
+   ============================================================================ */
+
+.main-card {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius-xl);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.card-header {
+    background: #f9fafb;
+    padding: 2rem;
+    border-bottom: 2px solid #111827;
+    position: relative;
+}
+
+.card-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+}
+
+.card-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+}
+
+.card-body {
+    padding: 2.5rem;
+}
+
+/* ============================================================================
+   FORM SECTIONS
+   ============================================================================ */
+
+.form-section {
+    margin-bottom: 2rem;
+}
+
+.section-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #111827;
+}
+
+.section-title i {
+    color: var(--accent-blue);
+    font-size: 1rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-label {
+    display: block;
+    font-weight: 500;
+    color: var(--text-gray-200);
+    margin-bottom: 0.5rem;
+    font-size: 0.95rem;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: var(--border-radius);
+    background: rgba(15, 15, 15, 0.9);
+    color: var(--text-white);
+    font-size: 1rem;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(10px);
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    background: var(--secondary-black);
+}
+
+.form-control::placeholder {
+    color: var(--text-gray-500);
+}
+
+.form-control:disabled {
+    background: var(--primary-black);
+    color: var(--text-gray-500);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.input-group {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-gray-500);
+    font-size: 1rem;
+    z-index: 2;
+}
+
+.input-group .form-control {
+    padding-left: 2.75rem;
+}
+
+/* ============================================================================
+   INFO CARD
+   ============================================================================ */
+
+.info-card {
+    background: rgba(15, 15, 15, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+    margin: 2rem 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+}
+
+.info-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+}
+
+.info-card h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-white);
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.info-card h5 i {
+    color: var(--accent-blue);
+}
+
+.info-card p {
+    color: var(--text-gray-300);
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* ============================================================================
+   SUBMIT BUTTON
+   ============================================================================ */
+
+.submit-button {
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 1rem 2rem;
+    color: var(--text-white);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    box-shadow: var(--shadow-md);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+}
+
+.submit-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    background: linear-gradient(135deg, var(--accent-blue-dark) 0%, #1e40af 100%);
+}
+
+.submit-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ============================================================================
+   TIER GATE OVERLAY
+   ============================================================================ */
+
+.tier-gate-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(15, 15, 15, 0.98);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-xl);
+    z-index: 10;
+    backdrop-filter: blur(30px);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.tier-gate-content {
+    text-align: center;
+    padding: 2rem;
+    max-width: 400px;
+}
+
+.tier-gate-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, var(--warning-orange) 0%, #d97706 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 2rem;
+    color: var(--text-white);
+    box-shadow: var(--shadow-lg);
+}
+
+.tier-gate-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-white);
+    margin-bottom: 1rem;
+}
+
+.tier-gate-message {
+    color: var(--text-gray-300);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.tier-gate-button {
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+    color: var(--text-white);
+    padding: 0.875rem 1.5rem;
+    border-radius: var(--border-radius);
+    text-decoration: none;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: var(--transition);
+    box-shadow: var(--shadow-md);
+}
+
+.tier-gate-button:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    color: var(--text-white);
+    text-decoration: none;
+}
+
+/* ============================================================================
+   FEATURES SECTION
+   ============================================================================ */
+
+.features-section {
+    margin: 3rem 0;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.feature-card {
+    background: rgba(15, 15, 15, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--border-radius-lg);
+    padding: 2rem;
+    text-align: center;
+    transition: var(--transition);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-xl);
+    border-color: var(--accent-blue);
+}
+
+.feature-icon {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.5rem;
+    color: var(--text-white);
+    box-shadow: var(--shadow-md);
+}
+
+.feature-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text-white);
+    margin-bottom: 1rem;
+}
+
+.feature-description {
+    color: var(--text-gray-300);
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+/* ============================================================================
+   BENEFITS SECTION
+   ============================================================================ */
+
+.benefits-section {
+    background: rgba(15, 15, 15, 0.95);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    border-radius: var(--border-radius-xl);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
+    padding: 2.5rem;
+    margin-top: 3rem;
+    backdrop-filter: blur(20px);
+    position: relative;
+    overflow: hidden;
+}
+
+.benefits-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(135deg, var(--accent-blue) 0%, var(--accent-blue-dark) 100%);
+}
+
+.benefits-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-white);
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.benefits-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(26, 26, 26, 0.9);
+    border-radius: var(--border-radius);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    transition: var(--transition);
+    backdrop-filter: blur(10px);
+}
+
+.benefit-item:hover {
+    border-color: var(--accent-blue);
+    transform: translateX(4px);
+}
+
+.benefit-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--success-green);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-white);
+    font-size: 1rem;
+    flex-shrink: 0;
+    box-shadow: var(--shadow-sm);
+}
+
+.benefit-text {
+    font-size: 1rem;
+    color: var(--text-gray-200);
+    font-weight: 500;
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+@media (max-width: 1024px) {
+    .container {
+        padding: 0 1.5rem;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .benefits-list {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .zip-search-page {
+        padding: 1rem 0;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .page-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .card-body {
+        padding: 1.5rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .benefits-list {
+        grid-template-columns: 1fr;
+    }
+    
+    .benefits-section {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 1.75rem;
+    }
+    
+    .card-header {
+        padding: 1.5rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .feature-card {
+        padding: 1.5rem;
+    }
+    
+    .benefit-item {
+        padding: 0.75rem;
+    }
+}
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.fade-in:nth-child(1) { animation-delay: 0s; }
+.fade-in:nth-child(2) { animation-delay: 0.1s; }
+.fade-in:nth-child(3) { animation-delay: 0.2s; }
+.fade-in:nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.form-disabled {
+    position: relative;
+    pointer-events: none;
+    opacity: 0.6;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="zip-search-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header fade-in">
+            <h1 class="page-title">ZIP Code Market Analysis</h1>
+            <p class="page-subtitle">
+                Discover profitable investment properties in your target market with comprehensive financial analysis
+            </p>
+        </div>
+
+        <!-- Usage Display -->
+        {% if current_user.is_authenticated %}
+        <div class="usage-display fade-in">
+            <div class="usage-card">
+                <h5>
+                    <i class="fas fa-chart-bar"></i>
+                    Your ZIP Search Usage
+                </h5>
+                {% if zip_usage_info %}
+                <div class="usage-stats">
+                    <strong>{{ zip_usage_info.zip_searches_used }}</strong> of 
+                    <strong>{% if zip_usage_info.zip_searches_limit is not none and zip_usage_info.zip_searches_limit < 999999 %}{{ zip_usage_info.zip_searches_limit }}{% else %}Unlimited{% endif %}</strong> 
+                    searches used this month
+                </div>
+                {% if zip_usage_info.limit_type == 'admin_set' %}
+                <div class="usage-limit">
+                    <i class="fas fa-info-circle"></i> Admin-set limit
+                </div>
+                {% elif zip_usage_info.limit_type == 'tier_based' %}
+                <div class="usage-limit">
+                    <i class="fas fa-crown"></i> {{ current_user.subscription_tier|title }} tier limit
+                </div>
+                {% endif %}
+                {% if zip_usage_info.days_until_reset %}
+                <div class="usage-reset">
+                    Resets in {{ zip_usage_info.days_until_reset }} days
+                </div>
+                {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Main Search Form -->
+        <div class="main-card fade-in" data-can-access-zip="{% if can_access_zip_search %}true{% else %}false{% endif %}">
+            <div class="card-header">
+                <h2>
+                    <i class="fas fa-search"></i>
+                    Search Properties by ZIP Code
+                </h2>
+            </div>
+            
+            <div class="card-body">
+                <div class="{% if not can_access_zip_search %}form-disabled{% endif %}">
+                    <form method="POST" action="{{ url_for('zip_search.zip_search_results') }}" id="zipSearchForm">
+                        <!-- ZIP Code Section -->
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Location
+                            </h4>
+                            <div class="input-group">
+                                <i class="fas fa-map-pin input-icon"></i>
+                                <input type="text" 
+                                       id="zip_code" 
+                                       name="zip_code" 
+                                       class="form-control" 
+                                       placeholder="Enter ZIP code (e.g., 75201)" 
+                                       required 
+                                       pattern="[0-9]{5}"
+                                       maxlength="5"
+                                       {% if not can_access_zip_search %}disabled{% endif %}>
+                            </div>
+                        </div>
+
+                        <!-- Investment Parameters -->
+                        <div class="form-section">
+                            <h4 class="section-title">
+                                <i class="fas fa-calculator"></i>
+                                Investment Parameters
+                            </h4>
+                            
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="available_cash" class="form-label">Available Cash ($)</label>
+                                    <input type="text" 
+                                           id="available_cash" 
+                                           name="available_cash" 
+                                           class="form-control" 
+                                           placeholder="100,000" 
+                                           required 
+                                           {% if not can_access_zip_search %}disabled{% endif %}>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="down_payment_pct" class="form-label">Down Payment</label>
+                                    <select id="down_payment_pct" 
+                                            name="down_payment_pct" 
+                                            class="form-control"
+                                            {% if not can_access_zip_search %}disabled{% endif %}>
+                                        <option value="0.10">10%</option>
+                                        <option value="0.15">15%</option>
+                                        <option value="0.20" selected>20%</option>
+                                        <option value="0.25">25%</option>
+                                        <option value="0.30">30%</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="closing_cost_pct" class="form-label">Closing Costs (%)</label>
+                                    <input type="number" 
+                                           id="closing_cost_pct" 
+                                           name="closing_cost_pct" 
+                                           value="2.5" 
+                                           min="1" 
+                                           max="5" 
+                                           step="0.1" 
+                                           class="form-control"
+                                           {% if not can_access_zip_search %}disabled{% endif %}>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Info Card -->
+                        <div class="info-card">
+                            <h5>
+                                <i class="fas fa-info-circle"></i>
+                                What You'll Get
+                            </h5>
+                            <p>
+                                Complete financial analysis of properties within your budget, including cash flow projections, 
+                                investment metrics, and rental income estimates to help you make informed investment decisions.
+                            </p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" 
+                                class="submit-button"
+                                {% if not can_access_zip_search %}disabled{% endif %}>
+                            <i class="fas fa-search"></i>
+                            Analyze Market
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tier Gate Overlay -->
+                {% if not can_access_zip_search %}
+                <div class="tier-gate-overlay">
+                    <div class="tier-gate-content">
+                        <div class="tier-gate-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h3 class="tier-gate-title">ZIP Search Available with Starter Plan</h3>
+                        <p class="tier-gate-message">
+                            Unlock powerful ZIP code market analysis to discover profitable investment properties in any area. 
+                            Get comprehensive financial analysis and property insights at the market level.
+                        </p>
+                        <a href="{{ url_for('pricing_page') }}" class="tier-gate-button">
+                            <i class="fas fa-arrow-up"></i>
+                            Upgrade to Starter
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div class="features-section fade-in">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4 class="feature-title">Smart Filtering</h4>
+                    <p class="feature-description">
+                        Automatically filters properties based on your cash requirements and investment criteria to show only viable opportunities
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h4 class="feature-title">Financial Analysis</h4>
+                    <p class="feature-description">
+                        Comprehensive cash flow analysis with rental estimates, investment returns, and detailed expense breakdowns
+                    </p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h4 class="feature-title">Fast Results</h4>
+                    <p class="feature-description">
+                        Get detailed property analysis results in minutes, not hours of manual research and calculations
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="benefits-section fade-in">
+            <h3 class="benefits-title">Why Use ZIP Market Analysis</h3>
+            
+            <div class="benefits-list">
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">Find properties that match your exact budget</span>
+                </div>
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">Get accurate rental income estimates</span>
+                </div>
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">See detailed cash flow projections</span>
+                </div>
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">Save hours of manual property research</span>
+                </div>
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">Make data-driven investment decisions</span>
+                </div>
+                
+                <div class="benefit-item">
+                    <div class="benefit-icon">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <span class="benefit-text">Access professional-grade analysis tools</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get access permission from data attribute
+    const mainCard = document.querySelector('.main-card');
+    const canAccess = mainCard && mainCard.dataset.canAccessZip === 'true';
+    
+    if (!canAccess) {
+        // Prevent form submission for gated users
+        const form = document.getElementById('zipSearchForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                return false;
+            });
+        }
+        return; // Don't initialize other functionality
+    }
+
+    // ZIP code validation and formatting
+    const zipInput = document.getElementById('zip_code');
+    if (zipInput) {
+        zipInput.addEventListener('input', function(e) {
+            // Only allow numbers
+            this.value = this.value.replace(/\D/g, '');
+            
+            // Limit to 5 digits
+            if (this.value.length > 5) {
+                this.value = this.value.slice(0, 5);
+            }
+        });
+    }
+    
+    // Available cash formatting - Simple approach that doesn't interfere with typing
+    const cashInput = document.getElementById('available_cash');
+    if (cashInput) {
+        // Format on blur (when user leaves the field)
+        cashInput.addEventListener('blur', function() {
+            let value = this.value;
+            
+            // Remove all non-digit characters
+            value = value.replace(/\D/g, '');
+            
+            // Format with commas only if we have a valid number
+            if (value && !isNaN(value)) {
+                const num = parseInt(value);
+                if (num >= 0) {
+                    this.value = num.toLocaleString('en-US');
+                }
+            }
+        });
+        
+        // Remove formatting on focus so user can type freely
+        cashInput.addEventListener('focus', function() {
+            let value = this.value;
+            // Remove commas
+            value = value.replace(/,/g, '');
+            this.value = value;
+        });
+        
+        // Allow only numbers while typing
+        cashInput.addEventListener('keypress', function(e) {
+            // Allow backspace, delete, tab, escape, enter
+            if ([8, 9, 27, 13, 46].indexOf(e.keyCode) !== -1 ||
+                // Allow Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+                (e.keyCode === 65 && e.ctrlKey === true) ||
+                (e.keyCode === 67 && e.ctrlKey === true) ||
+                (e.keyCode === 86 && e.ctrlKey === true) ||
+                (e.keyCode === 88 && e.ctrlKey === true)) {
+                return;
+        }
+            // Ensure that it is a number and stop the keypress
+            if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105)) {
+                e.preventDefault();
+            }
+        });
+        
+        // Handle paste events
+        cashInput.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            const cleanedText = pastedText.replace(/\D/g, '');
+            if (cleanedText) {
+                this.value = cleanedText;
+            }
+        });
+    }
+    
+    // Form submission with loading state
+    const form = document.getElementById('zipSearchForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('.submit-button');
+            if (!submitBtn) return;
+            
+            const originalContent = submitBtn.innerHTML;
+            
+            // Clean the cash input value before submission (remove commas)
+            if (cashInput) {
+                const cleanCash = cashInput.value.replace(/,/g, '');
+                cashInput.value = cleanCash;
+            }
+            
+            submitBtn.innerHTML = `
+                <i class="fas fa-spinner fa-spin"></i>
+                Analyzing Market...
+            `;
+            submitBtn.disabled = true;
+            
+            // Re-enable button after 10 seconds as failsafe
+            setTimeout(() => {
+                submitBtn.innerHTML = originalContent;
+                submitBtn.disabled = false;
+            }, 10000);
+        });
+    }
+    
+    // Smooth animations on scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('fade-in');
+        }
+        });
+    }, observerOptions);
+    
+    // Observe elements for animation
+    document.querySelectorAll('.feature-card, .benefits-section').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

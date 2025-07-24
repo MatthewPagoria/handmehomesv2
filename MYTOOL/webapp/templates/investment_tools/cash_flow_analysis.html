@@ -1,0 +1,811 @@
+{% extends "base.html" %}
+
+{% block title %}Cash Flow Analysis - Investment Lessons{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --text-white: #ffffff;
+    --text-gray: #6b7280;
+    --text-light-gray: #9ca3af;
+    --border-color: #e5e7eb;
+    --border-dark: #111827;
+    --background-light: #f9fafb;
+    --background-white: #ffffff;
+    --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.cash-flow-lesson-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 4px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+.lesson-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2.5rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+}
+
+.lesson-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.section-title {
+    font-size: 1.75rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 2px solid #111827;
+}
+
+.section-subtitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 2rem 0 1rem 0;
+}
+
+.content-text {
+    font-size: 1.1rem;
+    color: #374151;
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+}
+
+.example-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.example-box::before {
+    content: '📊 EXAMPLE';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.calculation-box {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.calculation-box::before {
+    content: '🧮 CALCULATION';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #111827;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin: 1rem 0;
+    font-family: 'Courier New', monospace;
+    font-size: 1rem;
+    color: #111827;
+    text-align: center;
+}
+
+.highlight-box {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.highlight-box::before {
+    content: '💡 KEY INSIGHT';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #f59e0b;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.step-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+}
+
+.step-list li {
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    position: relative;
+    padding-left: 3rem;
+}
+
+.step-list li::before {
+    content: counter(step-counter);
+    counter-increment: step-counter;
+    position: absolute;
+    left: 1rem;
+    top: 1rem;
+    background: #111827;
+    color: #ffffff;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.step-list {
+    counter-reset: step-counter;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+}
+
+.metric-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.metric-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.metric-description {
+    color: #6b7280;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+
+.metric-formula {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 0.75rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+    color: #111827;
+    margin-top: 1rem;
+}
+
+.table-container {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.data-table th {
+    background: #111827;
+    color: #ffffff;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+}
+
+.data-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e5e7eb;
+    color: #111827;
+}
+
+.data-table tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tr:nth-child(even) {
+    background: #f9fafb;
+}
+
+.warning-box {
+    background: #fef2f2;
+    border: 2px solid #ef4444;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.warning-box::before {
+    content: '⚠️ WARNING';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #ef4444;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+.success-box {
+    background: #f0fdf4;
+    border: 2px solid #10b981;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+    position: relative;
+}
+
+.success-box::before {
+    content: '✅ SUCCESS TIP';
+    position: absolute;
+    top: -12px;
+    left: 20px;
+    background: #10b981;
+    color: #ffffff;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 4px;
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .lesson-section {
+        padding: 1.5rem;
+    }
+    
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .data-table {
+        font-size: 0.9rem;
+    }
+    
+    .data-table th,
+    .data-table td {
+        padding: 0.75rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cash-flow-lesson-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Cash Flow Analysis</h1>
+            <p class="page-subtitle">
+                Master the fundamentals of real estate cash flow analysis. Learn how to evaluate investment properties, 
+                calculate returns, and make informed decisions that build wealth through real estate.
+            </p>
+        </div>
+
+        <!-- What is Cash Flow -->
+        <div class="lesson-section">
+            <h2 class="section-title">What is Cash Flow?</h2>
+            
+            <p class="content-text">
+                Cash flow is the net amount of money moving in and out of your investment property each month. 
+                It's the foundation of real estate investing and determines whether your property is generating 
+                income or costing you money.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Simple Definition:</strong> Cash Flow = Rental Income - All Expenses
+            </div>
+
+            <p class="content-text">
+                Think of cash flow as your property's monthly paycheck. Just like your job pays you a salary, 
+                a well-chosen investment property should pay you monthly income after all expenses are covered.
+            </p>
+
+            <div class="example-box">
+                <h3>Real-World Example</h3>
+                <p>You own a rental property that generates $2,500 in monthly rent. Your monthly expenses include:</p>
+                <ul>
+                    <li>Mortgage payment: $1,200</li>
+                    <li>Property taxes: $300</li>
+                    <li>Insurance: $100</li>
+                    <li>Maintenance: $200</li>
+                    <li>Property management: $125</li>
+                </ul>
+                <p><strong>Total Monthly Expenses: $1,925</strong></p>
+                <p><strong>Monthly Cash Flow: $2,500 - $1,925 = $575</strong></p>
+                <p>This property generates $575 in positive cash flow each month!</p>
+            </div>
+        </div>
+
+        <!-- Types of Cash Flow -->
+        <div class="lesson-section">
+            <h2 class="section-title">Types of Cash Flow</h2>
+
+            <h3 class="section-subtitle">Positive Cash Flow</h3>
+            <p class="content-text">
+                When your rental income exceeds all expenses, you have positive cash flow. This is the goal 
+                of most real estate investors because it provides passive income and helps build wealth.
+            </p>
+
+            <div class="success-box">
+                <strong>Benefits of Positive Cash Flow:</strong>
+                <ul>
+                    <li>Monthly passive income</li>
+                    <li>Helps cover unexpected expenses</li>
+                    <li>Provides funds for additional investments</li>
+                    <li>Reduces financial stress</li>
+                    <li>Creates wealth-building opportunities</li>
+                </ul>
+            </div>
+
+            <h3 class="section-subtitle">Negative Cash Flow</h3>
+            <p class="content-text">
+                When expenses exceed rental income, you have negative cash flow. This means you're paying 
+                out of pocket each month to maintain the property.
+            </p>
+
+            <div class="warning-box">
+                <strong>Risks of Negative Cash Flow:</strong>
+                <ul>
+                    <li>Monthly financial burden</li>
+                    <li>Reduced cash reserves</li>
+                    <li>Increased financial stress</li>
+                    <li>Limited ability to invest in other opportunities</li>
+                    <li>Potential for forced sale in difficult times</li>
+                </ul>
+            </div>
+
+            <div class="example-box">
+                <h3>Negative Cash Flow Example</h3>
+                <p>Same property, but with higher expenses:</p>
+                <ul>
+                    <li>Monthly rent: $2,500</li>
+                    <li>Mortgage payment: $1,800 (higher interest rate)</li>
+                    <li>Property taxes: $400 (higher taxes)</li>
+                    <li>Insurance: $150</li>
+                    <li>Maintenance: $300</li>
+                    <li>Property management: $150</li>
+                </ul>
+                <p><strong>Total Monthly Expenses: $2,800</strong></p>
+                <p><strong>Monthly Cash Flow: $2,500 - $2,800 = -$300</strong></p>
+                <p>This property has negative cash flow of $300 per month!</p>
+            </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="lesson-section">
+            <h2 class="section-title">Key Cash Flow Metrics</h2>
+
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <h3 class="metric-title">Monthly Cash Flow</h3>
+                    <p class="metric-description">
+                        The net income after all monthly expenses. This is your primary indicator of 
+                        whether a property is profitable.
+                    </p>
+                    <div class="metric-formula">
+                        Monthly Cash Flow = Gross Rent - Total Monthly Expenses
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Cash-on-Cash Return</h3>
+                    <p class="metric-description">
+                        Annual cash flow divided by total cash invested. Shows the return on your 
+                        actual cash investment.
+                    </p>
+                    <div class="metric-formula">
+                        CoC Return = (Annual Cash Flow ÷ Total Cash Invested) × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Cap Rate</h3>
+                    <p class="metric-description">
+                        Net operating income divided by property value. Measures the property's 
+                        return relative to its value.
+                    </p>
+                    <div class="metric-formula">
+                        Cap Rate = (NOI ÷ Property Value) × 100
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <h3 class="metric-title">Net Operating Income (NOI)</h3>
+                    <p class="metric-description">
+                        Gross income minus operating expenses (excluding mortgage payments). 
+                        Shows the property's true earning potential.
+                    </p>
+                    <div class="metric-formula">
+                        NOI = Gross Income - Operating Expenses
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detailed Calculations -->
+        <div class="lesson-section">
+            <h2 class="section-title">Step-by-Step Cash Flow Calculation</h2>
+
+            <p class="content-text">
+                Let's walk through a complete cash flow analysis for a real investment property. 
+                This systematic approach will help you evaluate any property.
+            </p>
+
+            <div class="calculation-box">
+                <h3>Property Details</h3>
+                <ul>
+                    <li>Purchase Price: $300,000</li>
+                    <li>Down Payment: $60,000 (20%)</li>
+                    <li>Loan Amount: $240,000</li>
+                    <li>Interest Rate: 5.5%</li>
+                    <li>Loan Term: 30 years</li>
+                    <li>Monthly Rent: $2,500</li>
+                </ul>
+            </div>
+
+            <h3 class="section-subtitle">Step 1: Calculate Monthly Mortgage Payment</h3>
+            <div class="formula">
+                Monthly Payment = P × [r(1+r)^n] ÷ [(1+r)^n - 1]
+            </div>
+            <p class="content-text">
+                Where: P = Principal ($240,000), r = Monthly Rate (5.5% ÷ 12 = 0.00458), n = Total Payments (30 × 12 = 360)
+            </p>
+
+            <div class="calculation-box">
+                <p><strong>Monthly Mortgage Payment: $1,363.64</strong></p>
+                <p>This is calculated using the standard mortgage payment formula.</p>
+            </div>
+
+            <h3 class="section-subtitle">Step 2: Calculate Operating Expenses</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Expense Category</th>
+                            <th>Monthly Amount</th>
+                            <th>Annual Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Property Taxes</td>
+                            <td>$300</td>
+                            <td>$3,600</td>
+                        </tr>
+                        <tr>
+                            <td>Insurance</td>
+                            <td>$100</td>
+                            <td>$1,200</td>
+                        </tr>
+                        <tr>
+                            <td>Maintenance (5% of rent)</td>
+                            <td>$125</td>
+                            <td>$1,500</td>
+                        </tr>
+                        <tr>
+                            <td>Property Management (8%)</td>
+                            <td>$200</td>
+                            <td>$2,400</td>
+                        </tr>
+                        <tr>
+                            <td>Vacancy (5% of rent)</td>
+                            <td>$125</td>
+                            <td>$1,500</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Operating Expenses</strong></td>
+                            <td><strong>$850</strong></td>
+                            <td><strong>$10,200</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3 class="section-subtitle">Step 3: Calculate Net Operating Income (NOI)</h3>
+            <div class="calculation-box">
+                <p><strong>Gross Annual Income: $2,500 × 12 = $30,000</strong></p>
+                <p><strong>Annual Operating Expenses: $10,200</strong></p>
+                <p><strong>NOI: $30,000 - $10,200 = $19,800</strong></p>
+                <p><strong>Monthly NOI: $19,800 ÷ 12 = $1,650</strong></p>
+            </div>
+
+            <h3 class="section-subtitle">Step 4: Calculate Cash Flow</h3>
+            <div class="calculation-box">
+                <p><strong>Monthly NOI: $1,650</strong></p>
+                <p><strong>Monthly Mortgage Payment: $1,363.64</strong></p>
+                <p><strong>Monthly Cash Flow: $1,650 - $1,363.64 = $286.36</strong></p>
+            </div>
+
+            <h3 class="section-subtitle">Step 5: Calculate Key Metrics</h3>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Calculation</th>
+                            <th>Result</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Cash-on-Cash Return</td>
+                            <td>($286.36 × 12) ÷ $60,000 × 100</td>
+                            <td>5.73%</td>
+                        </tr>
+                        <tr>
+                            <td>Cap Rate</td>
+                            <td>$19,800 ÷ $300,000 × 100</td>
+                            <td>6.6%</td>
+                        </tr>
+                        <tr>
+                            <td>Monthly Cash Flow</td>
+                            <td>$1,650 - $1,363.64</td>
+                            <td>$286.36</td>
+                        </tr>
+                        <tr>
+                            <td>Annual Cash Flow</td>
+                            <td>$286.36 × 12</td>
+                            <td>$3,436.32</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Important Considerations -->
+        <div class="lesson-section">
+            <h2 class="section-title">Critical Factors to Consider</h2>
+
+            <h3 class="section-subtitle">1. Vacancy Rates</h3>
+            <p class="content-text">
+                Properties don't always have tenants. Factor in vacancy periods when calculating cash flow. 
+                A 5-10% vacancy rate is typical for most markets.
+            </p>
+
+            <div class="example-box">
+                <h3>Vacancy Impact Example</h3>
+                <p>If your property is vacant for 1 month per year (8.33% vacancy rate):</p>
+                <p><strong>Effective Annual Rent: $2,500 × 11 months = $27,500</strong></p>
+                <p><strong>Monthly Average: $27,500 ÷ 12 = $2,291.67</strong></p>
+                <p>This reduces your monthly cash flow by $208.33!</p>
+            </div>
+
+            <h3 class="section-subtitle">2. Maintenance and Repairs</h3>
+            <p class="content-text">
+                Properties require ongoing maintenance. Budget 5-10% of rental income for maintenance 
+                and repairs. Older properties may require more maintenance.
+            </p>
+
+            <h3 class="section-subtitle">3. Property Management</h3>
+            <p class="content-text">
+                If you use a property manager, they typically charge 8-12% of monthly rent. 
+                This can significantly impact your cash flow but provides convenience and expertise.
+            </p>
+
+            <h3 class="section-subtitle">4. Property Tax Increases</h3>
+            <p class="content-text">
+                Property taxes can increase over time, especially after property value reassessments. 
+                Factor in potential tax increases in your long-term projections.
+            </p>
+
+            <h3 class="section-subtitle">5. Insurance Costs</h3>
+            <p class="content-text">
+                Insurance premiums can increase due to market conditions, claims history, or property 
+                improvements. Regular policy reviews are essential.
+            </p>
+        </div>
+
+        <!-- Investment Strategy -->
+        <div class="lesson-section">
+            <h2 class="section-title">Cash Flow Investment Strategy</h2>
+
+            <p class="content-text">
+                Successful real estate investors focus on properties that generate positive cash flow 
+                from day one. Here's how to develop a cash flow-focused investment strategy:
+            </p>
+
+            <div class="step-list">
+                <li><strong>Set Minimum Cash Flow Targets:</strong> Determine your minimum acceptable monthly cash flow. Many investors target $200-500 per property.</li>
+                <li><strong>Calculate All Expenses:</strong> Don't overlook any expenses. Include mortgage, taxes, insurance, maintenance, management, and vacancy.</li>
+                <li><strong>Use Conservative Estimates:</strong> It's better to be pleasantly surprised than disappointed. Use conservative rent and expense estimates.</li>
+                <li><strong>Plan for Emergencies:</strong> Maintain a cash reserve for unexpected expenses like major repairs or extended vacancies.</li>
+                <li><strong>Monitor Performance:</strong> Regularly review your cash flow and adjust strategies as needed.</li>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Cash Flow vs. Appreciation Strategy:</strong><br>
+                While some investors focus on appreciation potential, cash flow investors prioritize 
+                immediate income. Both strategies can be successful, but cash flow provides more 
+                predictable returns and financial stability.
+            </div>
+        </div>
+
+        <!-- Common Mistakes -->
+        <div class="lesson-section">
+            <h2 class="section-title">Common Cash Flow Mistakes</h2>
+
+            <div class="warning-box">
+                <h3>Mistakes to Avoid:</h3>
+                <ul>
+                    <li><strong>Underestimating Expenses:</strong> Failing to account for all costs leads to negative cash flow surprises.</li>
+                    <li><strong>Ignoring Vacancy Rates:</strong> Assuming 100% occupancy is unrealistic and dangerous.</li>
+                    <li><strong>Not Planning for Maintenance:</strong> Properties require ongoing upkeep that costs money.</li>
+                    <li><strong>Overestimating Rent:</strong> Being too optimistic about rental income leads to disappointment.</li>
+                    <li><strong>Ignoring Market Conditions:</strong> Local market factors significantly impact cash flow potential.</li>
+                    <li><strong>Not Having Reserves:</strong> Insufficient cash reserves can force property sales at bad times.</li>
+                </ul>
+            </div>
+
+            <div class="success-box">
+                <h3>Best Practices:</h3>
+                <ul>
+                    <li><strong>Conservative Estimates:</strong> Use realistic, conservative numbers in your calculations.</li>
+                    <li><strong>Comprehensive Analysis:</strong> Include all possible expenses in your cash flow projections.</li>
+                    <li><strong>Regular Monitoring:</strong> Track actual vs. projected cash flow monthly.</li>
+                    <li><strong>Emergency Fund:</strong> Maintain 3-6 months of expenses in cash reserves.</li>
+                    <li><strong>Professional Help:</strong> Consider hiring property managers for better tenant management.</li>
+                    <li><strong>Market Research:</strong> Understand local rental markets and property values.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Conclusion -->
+        <div class="lesson-section">
+            <h2 class="section-title">Conclusion</h2>
+
+            <p class="content-text">
+                Cash flow analysis is the foundation of successful real estate investing. By understanding 
+                how to calculate and evaluate cash flow, you can make informed investment decisions that 
+                build wealth over time.
+            </p>
+
+            <div class="highlight-box">
+                <strong>Key Takeaways:</strong>
+                <ul>
+                    <li>Cash flow = Rental income - All expenses</li>
+                    <li>Positive cash flow provides passive income and financial stability</li>
+                    <li>Include all expenses, including vacancy and maintenance</li>
+                    <li>Use conservative estimates in your calculations</li>
+                    <li>Monitor your properties regularly and adjust as needed</li>
+                    <li>Maintain adequate cash reserves for emergencies</li>
+                </ul>
+            </div>
+
+            <p class="content-text">
+                Remember, successful real estate investing is about making informed decisions based on 
+                solid financial analysis. Cash flow analysis gives you the tools to evaluate properties 
+                objectively and build a profitable real estate portfolio.
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %} 

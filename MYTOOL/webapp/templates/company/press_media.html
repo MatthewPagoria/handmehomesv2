@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Press & Media - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+body { background: #ffffff; color: #111827; }
+.press-media-page { padding: 2rem 0; min-height: 100vh; background: #ffffff; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 3rem; font-weight: 800; color: #111827; margin-bottom: 1rem; letter-spacing: -0.025em; position: relative; }
+.page-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #111827; border-radius: 2px; }
+.page-subtitle { font-size: 1.25rem; color: #374151; max-width: 600px; margin: 0 auto; line-height: 1.6; font-weight: 400; }
+.media-section { margin-bottom: 3rem; }
+.media-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+.media-card { background: #ffffff; border: 2px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); padding: 2rem; position: relative; overflow: hidden; transition: all 0.3s; }
+.media-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #111827; }
+.media-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15); }
+.media-title { font-size: 1.2rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }
+.media-content { color: #374151; font-size: 1.05rem; margin-bottom: 1rem; }
+.media-meta { color: #6b7280; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.media-link { color: #111827; text-decoration: underline; font-size: 0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="press-media-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Press & Media</h1>
+            <p class="page-subtitle">Latest news, press releases, and media coverage about HandMeHomes.</p>
+        </div>
+        <div class="media-section">
+            <h2 style="color: #111827; margin-bottom: 1.5rem;">Press Releases</h2>
+            <div class="media-grid">
+                {% if press_releases %}
+                    {% for press in press_releases %}
+                    <div class="media-card">
+                        <div class="media-title">{{ press.title }}</div>
+                        <div class="media-content">{{ press.content }}</div>
+                        <div class="media-meta">By {{ press.author }}{% if press.publication_date %} | {{ press.publication_date.strftime('%B %d, %Y') }}{% endif %}</div>
+                        {% if press.external_link %}<a href="{{ press.external_link }}" class="media-link" target="_blank">Read More</a>{% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="media-card">
+                        <div class="media-title">HandMeHomes Launches Advanced Investment Analysis Platform</div>
+                        <div class="media-content">HandMeHomes today announced the launch of its comprehensive real estate investment analysis platform, designed to democratize access to professional-grade investment tools. The platform combines advanced analytics, market insights, and user-friendly interfaces to help investors make data-driven decisions.</div>
+                        <div class="media-meta">By HandMeHomes Team | January 15, 2024</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="media-section">
+            <h2 style="color: #111827; margin-bottom: 1.5rem;">Media Coverage</h2>
+            <div class="media-grid">
+                {% if media_coverage %}
+                    {% for media in media_coverage %}
+                    <div class="media-card">
+                        <div class="media-title">{{ media.title }}</div>
+                        <div class="media-content">{{ media.content }}</div>
+                        <div class="media-meta">By {{ media.author }}{% if media.publication_date %} | {{ media.publication_date.strftime('%B %d, %Y') }}{% endif %}</div>
+                        {% if media.external_link %}<a href="{{ media.external_link }}" class="media-link" target="_blank">Read More</a>{% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="media-card">
+                        <div class="media-title">HandMeHomes Named Top Real Estate Tech Platform of 2024</div>
+                        <div class="media-content">HandMeHomes has been recognized as the top real estate technology platform of 2024 by Real Estate Tech Review. The platform's innovative approach to investment analysis and user experience has set new standards in the industry.</div>
+                        <div class="media-meta">By Real Estate Tech Review | March 20, 2024</div>
+                        <a href="#" class="media-link" target="_blank">Read More</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

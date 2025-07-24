@@ -1,0 +1,17 @@
+<!-- LEGACY TEMPLATE - DEPRECATED -->
+<!-- This file contains the old template that has been replaced by results_new.html -->
+<!-- Kept for reference only - not used in production -->
+
+{% extends "base.html" %}
+{% from "feature_gates.html" import render_feature_gate, render_locked_metric, render_upgrade_prompt_banner, render_feature_usage_bar %}
+
+{% block title %}HandMeHomes - Legacy Template (Deprecated){% endblock %}
+
+{% block content %}
+<div class="deprecated-notice">
+    <h1>🚫 Legacy Template</h1>
+    <p>This template has been replaced by the new API-based results system.</p>
+    <p>All scraping functionality has been removed for legal compliance.</p>
+    <a href="/" class="btn btn-primary">Return to Home</a>
+</div>
+{% endblock %} 

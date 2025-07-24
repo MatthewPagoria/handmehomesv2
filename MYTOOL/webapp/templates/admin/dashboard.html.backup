@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block head %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    /* ==========================================================================
+       PROFESSIONAL CORPORATE ADMIN DASHBOARD
+       Clean, modern, business-focused design
+       ========================================================================== */
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: #f8fafc;
+        color: #1a1a1a;
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1><i class="fas fa-shield-alt"></i> Admin Dashboard</h1>
+        <p>Comprehensive system management and analytics</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-users"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="total-users">-</h3>
+                <p>Total Users</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="verified-users">-</h3>
+                <p>Verified Users</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-eye"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="today-visits">-</h3>
+                <p>Today's Visits</p>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-plus"></i>
+            </div>
+            <div class="stat-content">
+                <h3 id="today-signups">-</h3>
+                <p>Today's Signups</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-content">
+        <div class="admin-section">
+            <div class="section-header">
+                <h2><i class="fas fa-users-cog"></i> User Management</h2>
+                <div class="section-controls">
+                    <button id="refresh-users" class="btn btn-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="admin-table" id="users-table">
+                    <thead>
+                        <tr>
+                            <th>Email</th>
+                            <th>Name</th>
+                            <th>Last Sign-in</th>
+                            <th>Verified</th>
+                            <th>Admin</th>
+                            <th>Searches</th>
+                            <th>Search Cap</th>
+                            <th>ZIP Searches</th>
+                            <th>ZIP Cap</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <tr>
+                            <td colspan="10" class="loading-row">
+                                <i class="fas fa-spinner fa-spin"></i> Loading users...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination-container">
+                <div class="pagination" id="users-pagination"></div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="section-header">
+                <h2><i class="fas fa-crown"></i> Subscription Management</h2>
+                <div class="section-controls">
+                    <a href="{{ url_for('admin.subscription_management') }}" class="btn btn-primary">
+                        <i class="fas fa-cog"></i> Manage Subscriptions
+                    </a>
+                </div>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="subscription-total-users">-</h3>
+                        <p>Total Users</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-credit-card"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="subscription-paid-users">-</h3>
+                        <p>Paid Subscribers</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="subscription-monthly-revenue">$-</h3>
+                        <p>Monthly Revenue</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-content">
+                        <h3 id="subscription-no-plan-users">-</h3>
+                        <p>No Plan Selected</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-line"></i> Analytics</h2>
+                <div class="section-controls">
+                    <select id="analytics-period" class="form-control">
+                        <option value="7">Last 7 days</option>
+                        <option value="30" selected>Last 30 days</option>
+                        <option value="90">Last 90 days</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Daily Active Users</h3>
+                    <canvas id="daily-users-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Page Visits</h3>
+                    <canvas id="page-visits-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Sign-up Trends</h3>
+                    <canvas id="signup-trends-chart"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>User Growth</h3>
+                    <canvas id="user-growth-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+<script>
+// Enhanced loading with animations
+async function loadSubscriptionStats() {
+    try {
+        const response = await fetch('/admin/api/subscription-stats');
+        if (!response.ok) {
+            console.error('Failed to load subscription stats');
+            return;
+        }
+        
+        const stats = await response.json();
+        
+        // Animate number changes
+        animateNumber('subscription-total-users', stats.total_users || 0);
+        animateNumber('subscription-paid-users', (stats.starter_users + stats.pro_users + stats.enterprise_users) || 0);
+        animateRevenue('subscription-monthly-revenue', stats.estimated_monthly_revenue || 0);
+        animateNumber('subscription-no-plan-users', stats.no_plan_users || 0);
+        
+    } catch (error) {
+        console.error('Error loading subscription stats:', error);
+    }
+}
+
+// Number animation function
+function animateNumber(elementId, targetValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    let currentValue = 0;
+    const increment = targetValue / 60; // 60 frames
+    
+    const updateNumber = () => {
+        if (currentValue < targetValue) {
+            currentValue += increment;
+            element.textContent = Math.ceil(currentValue);
+            requestAnimationFrame(updateNumber);
+        } else {
+            element.textContent = targetValue;
+        }
+    };
+    
+    updateNumber();
+}
+
+// Revenue animation with currency
+function animateRevenue(elementId, targetValue) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    let currentValue = 0;
+    const increment = targetValue / 60;
+    
+    const updateRevenue = () => {
+        if (currentValue < targetValue) {
+            currentValue += increment;
+            element.textContent = '$' + currentValue.toFixed(2);
+            requestAnimationFrame(updateRevenue);
+        } else {
+            element.textContent = '$' + targetValue.toFixed(2);
+        }
+    };
+    
+    updateRevenue();
+}
+
+// Enhanced parallax and interactions
+function initAdminInteractions() {
+    // Parallax background
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const bg = document.querySelector('.admin-dashboard-bg');
+        if (bg) {
+            bg.style.transform = `translateY(${scrolled * 0.3}px)`;
+        }
+    });
+    
+    // Mouse movement parallax for stat cards
+    document.addEventListener('mousemove', (e) => {
+        const cards = document.querySelectorAll('.stat-card, .chart-container');
+        const mouseX = e.clientX / window.innerWidth;
+        const mouseY = e.clientY / window.innerHeight;
+        
+        cards.forEach((card, index) => {
+            const speed = (index + 1) * 0.3;
+            const x = (mouseX - 0.5) * speed;
+            const y = (mouseY - 0.5) * speed;
+            
+            card.style.transform = `translate(${x}px, ${y}px)`;
+        });
+    });
+    
+    // Enhanced button interactions
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('mouseenter', () => {
+            btn.style.transform = 'translateY(-3px) scale(1.05)';
+        });
+        
+        btn.addEventListener('mouseleave', () => {
+            btn.style.transform = 'translateY(0) scale(1)';
+        });
+    });
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    loadSubscriptionStats();
+    initAdminInteractions();
+    
+    // Add entrance animations observer
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+    
+    document.querySelectorAll('.admin-section, .stat-card, .chart-container').forEach(el => {
+        observer.observe(el);
+    });
+});
+</script>
+{% endblock %}

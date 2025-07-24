@@ -1,0 +1,58 @@
+{
+  "bd1a736d-5164-4bef-a482-0385f962fa39": {
+    "message_id": "bd1a736d-5164-4bef-a482-0385f962fa39",
+    "user_email": "matthewpagoria1@gmail.com",
+    "title": "Billing",
+    "body": "I wanna trial hehe can u give me one",
+    "created_at": "2025-07-12T20:27:13.767436",
+    "status": "open",
+    "priority": "medium",
+    "last_updated": "2025-07-12T21:04:24.209362",
+    "admin_assigned": "matt_pagoria1@baylor.edu",
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": false
+  },
+  "5a97201d-4ff3-47ae-8f9e-5051269eb383": {
+    "message_id": "5a97201d-4ff3-47ae-8f9e-5051269eb383",
+    "user_email": "test@example.com",
+    "title": "Test High Priority",
+    "body": "This is a high priority test message",
+    "created_at": "2025-07-12T21:00:08.047056",
+    "status": "in_progress",
+    "priority": "high",
+    "last_updated": "2025-07-12T21:00:08.047759",
+    "admin_assigned": null,
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": false
+  },
+  "39c02cb3-250a-485a-a647-58620bc2fead": {
+    "message_id": "39c02cb3-250a-485a-a647-58620bc2fead",
+    "user_email": "test@example.com",
+    "title": "Test Low Priority",
+    "body": "This is a low priority test message",
+    "created_at": "2025-07-12T21:00:08.048012",
+    "status": "open",
+    "priority": "low",
+    "last_updated": "2025-07-12T21:00:08.048012",
+    "admin_assigned": null,
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": false
+  },
+  "4383ce00-0759-441c-940d-a3f62ced6fb3": {
+    "message_id": "4383ce00-0759-441c-940d-a3f62ced6fb3",
+    "user_email": "test@example.com",
+    "title": "Test Urgent",
+    "body": "This is an urgent test message",
+    "created_at": "2025-07-12T21:00:08.048170",
+    "status": "resolved",
+    "priority": "urgent",
+    "last_updated": "2025-07-12T21:00:08.048391",
+    "admin_assigned": null,
+    "tags": [],
+    "unread_by_user": false,
+    "unread_by_admin": false
+  }
+}

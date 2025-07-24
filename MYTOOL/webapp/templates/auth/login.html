@@ -1,0 +1,108 @@
+{% extends "auth/base_auth.html" %}
+
+{% block title %}HandMeHomes - Professional Sign In{% endblock %}
+
+{% block auth_title %}Sign In{% endblock %}
+
+{% block content %}
+<form method="post" action="{{ url_for('auth.login') }}" style="width: 100%;">
+    {{ form.hidden_tag() }}
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.email.id }}" class="corporate-label">
+            <i class="fas fa-envelope" style="margin-right: var(--space-xs);"></i>
+            Email Address
+        </label>
+        {{ form.email(class="form-control", placeholder="Enter your professional email", id=form.email.id) }}
+        {% for error in form.email.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="corporate-form-group">
+        <label for="{{ form.password.id }}" class="corporate-label">
+            <i class="fas fa-lock" style="margin-right: var(--space-xs);"></i>
+            Password
+        </label>
+        {{ form.password(class="form-control", placeholder="Enter your password", id=form.password.id) }}
+        {% for error in form.password.errors %}
+            <div style="color: var(--corporate-danger); font-size: 0.875rem; margin-top: var(--space-xs);">
+                <i class="fas fa-exclamation-circle"></i> {{ error }}
+            </div>
+        {% endfor %}
+    </div>
+    
+    <div class="corporate-checkbox-group">
+        {{ form.remember_me(class="corporate-checkbox", id=form.remember_me.id) }}
+        <label for="{{ form.remember_me.id }}" style="margin: 0; font-weight: 500; color: var(--corporate-dark-gray); cursor: pointer;">
+            {{ form.remember_me.label.text }}
+        </label>
+    </div>
+    
+    <div class="corporate-form-group">
+        {{ form.submit(class="btn-primary") }}
+    </div>
+</form>
+
+<div class="corporate-form-links">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-lg); padding-top: var(--space-lg); border-top: 1px solid var(--corporate-silver);">
+        <p style="margin: 0; color: var(--corporate-dark-gray);">
+            New to HandMeHomes? 
+            <a href="{{ url_for('auth.register') }}" style="color: var(--corporate-accent); text-decoration: none; font-weight: 600;">
+                Create Account
+            </a>
+        </p>
+        <a href="{{ url_for('auth.reset_password_request') }}" style="color: var(--corporate-gray); text-decoration: none; font-size: 0.9rem;">
+            <i class="fas fa-key" style="margin-right: var(--space-xs);"></i>
+            Forgot Password?
+        </a>
+    </div>
+</div>
+
+<style>
+.corporate-checkbox {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--corporate-silver);
+    border-radius: var(--radius-minimal);
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition-medium);
+}
+
+.corporate-checkbox:checked {
+    background: var(--corporate-accent);
+    border-color: var(--corporate-accent);
+}
+
+.corporate-checkbox:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.corporate-checkbox:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+}
+
+.corporate-form-group {
+    margin-bottom: var(--space-lg);
+}
+
+.corporate-checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: var(--space-lg) 0;
+}
+</style>
+{% endblock %}

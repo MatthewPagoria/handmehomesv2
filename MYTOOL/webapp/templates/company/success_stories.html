@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Success Stories - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+body { background: #ffffff; color: #111827; }
+.success-stories-page { padding: 2rem 0; min-height: 100vh; background: #ffffff; }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 2rem; }
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 3rem; font-weight: 800; color: #111827; margin-bottom: 1rem; letter-spacing: -0.025em; position: relative; }
+.page-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #111827; border-radius: 2px; }
+.page-subtitle { font-size: 1.25rem; color: #374151; max-width: 600px; margin: 0 auto; line-height: 1.6; font-weight: 400; }
+.stories-section { margin-bottom: 3rem; }
+.stories-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem; }
+.story-card { background: #ffffff; border: 2px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); padding: 2rem; position: relative; overflow: hidden; transition: all 0.3s; }
+.story-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #111827; }
+.story-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15); }
+.story-title { font-size: 1.2rem; font-weight: 700; color: #111827; margin-bottom: 0.5rem; }
+.story-content { color: #374151; font-size: 1.05rem; margin-bottom: 1rem; }
+.story-meta { color: #6b7280; font-size: 0.95rem; margin-bottom: 0.5rem; }
+.story-author { font-weight: 600; color: #111827; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-stories-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Success Stories</h1>
+            <p class="page-subtitle">See how real investors have achieved their goals with HandMeHomes.</p>
+        </div>
+        <div class="stories-section">
+            <div class="stories-grid">
+                {% if featured_stories %}
+                    {% for story in featured_stories %}
+                    <div class="story-card">
+                        <div class="story-title">{{ story.title }}</div>
+                        <div class="story-content">{{ story.content }}</div>
+                        <div class="story-meta">
+                            <span class="story-author">{{ story.author_name }}</span>
+                            {% if story.author_title %} - {{ story.author_title }}{% endif %}
+                            {% if story.author_location %} | {{ story.author_location }}{% endif %}
+                        </div>
+                        {% if story.investment_amount %}<div class="story-meta">Investment: {{ story.investment_amount }}</div>{% endif %}
+                        {% if story.roi_percentage %}<div class="story-meta">ROI: {{ story.roi_percentage }}</div>{% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="story-card">
+                        <div class="story-title">Building a Portfolio: Sarah's 3-Year Real Estate Journey</div>
+                        <div class="story-content">Sarah Johnson, a software engineer from Austin, used HandMeHomes to analyze over 150 properties before making her first investment. Using our cash flow analysis tools, she identified a duplex that would generate positive cash flow from day one. Over 3 years, she carefully acquired 3 properties and now generates $2,400 monthly in passive income while building equity.</div>
+                        <div class="story-meta"><span class="story-author">Sarah Johnson</span> - Software Engineer & Real Estate Investor | Austin, TX</div>
+                        <div class="story-meta">Investment: $75,000 initial investment</div>
+                        <div class="story-meta">ROI: 18% annual return over 3 years</div>
+                    </div>
+                    <div class="story-card">
+                        <div class="story-title">Strategic Market Analysis Yields 15% Appreciation in 2 Years</div>
+                        <div class="story-content">Michael Chen, a seasoned real estate investor, used our market insights and ROI calculator to identify an undervalued property in an emerging neighborhood. The comprehensive analysis showed strong fundamentals and growth potential. After 2 years of ownership, the property appreciated 15% while generating consistent rental income.</div>
+                        <div class="story-meta"><span class="story-author">Michael Chen</span> - Real Estate Investor | Dallas, TX</div>
+                        <div class="story-meta">Investment: $180,000</div>
+                        <div class="story-meta">ROI: 15% appreciation + 6% annual cash flow</div>
+                    </div>
+                    <div class="story-card">
+                        <div class="story-title">First-Time Investor Finds 8% Cash-on-Cash Return</div>
+                        <div class="story-content">Jennifer Martinez, a teacher from Phoenix, used HandMeHomes to learn about real estate investing. Our investment metrics library helped her understand cap rates and cash flow analysis. She purchased her first rental property and now enjoys an 8% cash-on-cash return while learning the business.</div>
+                        <div class="story-meta"><span class="story-author">Jennifer Martinez</span> - Teacher & First-Time Investor | Phoenix, AZ</div>
+                        <div class="story-meta">Investment: $45,000 down payment</div>
+                        <div class="story-meta">ROI: 8% cash-on-cash return</div>
+                    </div>
+                    <div class="story-card">
+                        <div class="story-title">Value-Add Strategy Creates 12% Annual Returns</div>
+                        <div class="story-content">David Thompson, a contractor from Nashville, used our property analysis tools to identify a property with renovation potential. By analyzing comparable sales and market trends, he purchased a fixer-upper, completed strategic improvements, and now generates 12% annual returns through increased rent and property value.</div>
+                        <div class="story-meta"><span class="story-author">David Thompson</span> - Contractor & Real Estate Investor | Nashville, TN</div>
+                        <div class="story-meta">Investment: $120,000 (purchase + renovations)</div>
+                        <div class="story-meta">ROI: 12% annual return</div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

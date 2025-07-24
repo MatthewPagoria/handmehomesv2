@@ -1,0 +1,700 @@
+{% extends "base.html" %}
+
+{% block title %}Rent Estimator - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --text-white: #ffffff;
+    --text-gray: #6b7280;
+    --text-light-gray: #9ca3af;
+    --border-color: #e5e7eb;
+    --border-dark: #111827;
+    --background-light: #f9fafb;
+    --background-white: #ffffff;
+    --shadow-light: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-heavy: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.rent-estimator-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 4px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.125rem;
+    color: #374151;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.estimator-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: var(--shadow-medium);
+    position: relative;
+}
+
+.estimator-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.section-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.section-description {
+    color: #6b7280;
+    font-size: 0.95rem;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #111827;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.form-input, .form-select {
+    padding: 0.75rem;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: #ffffff;
+    color: #111827;
+}
+
+.form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+}
+
+.form-input::placeholder {
+    color: #9ca3af;
+}
+
+.estimate-btn {
+    background: #111827;
+    color: #ffffff;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.estimate-btn:hover {
+    background: #000000;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-heavy);
+}
+
+.estimate-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.results-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: var(--shadow-medium);
+    display: none;
+}
+
+.results-section.show {
+    display: block;
+    animation: fadeInUp 0.5s ease;
+}
+
+.results-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.results-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.estimate-display {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.estimate-display::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: #111827;
+    border-radius: 12px 12px 0 0;
+}
+
+.estimate-amount {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 0.5rem;
+}
+
+.estimate-range {
+    font-size: 1.125rem;
+    color: #6b7280;
+    margin-bottom: 1rem;
+}
+
+.estimate-note {
+    font-size: 0.9rem;
+    color: #6b7280;
+    font-style: italic;
+}
+
+.breakdown-section {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.breakdown-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+.breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+}
+
+.breakdown-label {
+    font-weight: 500;
+    color: #111827;
+}
+
+.breakdown-value {
+    font-weight: 600;
+    color: #111827;
+}
+
+.market-comparison {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: var(--shadow-medium);
+}
+
+.comparison-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.comparison-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.comparison-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    position: relative;
+}
+
+.comparison-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.comparison-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+}
+
+.comparison-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.educational-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 3rem;
+    box-shadow: var(--shadow-medium);
+}
+
+.educational-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+
+.educational-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+
+.educational-card {
+    background: #f9fafb;
+    border: 2px solid #111827;
+    border-radius: 8px;
+    padding: 1.5rem;
+    position: relative;
+}
+
+.educational-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+    border-radius: 8px 8px 0 0;
+}
+
+.educational-card h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 0.75rem;
+}
+
+.educational-card p {
+    color: #6b7280;
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .breakdown-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .comparison-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .educational-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .estimate-amount {
+        font-size: 2.5rem;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="rent-estimator-page">
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1 class="page-title">Rent Estimator</h1>
+            <p class="page-subtitle">
+                Get accurate rental estimates for your investment properties. 
+                Analyze market rates and optimize your rental income potential.
+            </p>
+        </div>
+
+        <!-- Estimator Section -->
+        <div class="estimator-section">
+            <div class="section-header">
+                <h2 class="section-title">Property Details</h2>
+                <p class="section-description">
+                    Enter your property specifications to get a comprehensive rental estimate
+                </p>
+            </div>
+
+            <form id="rentForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Property Type *</label>
+                        <select class="form-select" id="propertyType" required>
+                            <option value="">Select Property Type</option>
+                            <option value="single_family">Single Family Home</option>
+                            <option value="townhouse">Townhouse</option>
+                            <option value="condo">Condo/Apartment</option>
+                            <option value="duplex">Duplex</option>
+                            <option value="multi_family">Multi-Family</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Bedrooms *</label>
+                        <input type="number" class="form-input" id="bedrooms" placeholder="3" min="1" max="10" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Bathrooms *</label>
+                        <input type="number" class="form-input" id="bathrooms" placeholder="2" min="1" max="10" step="0.5" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Square Feet *</label>
+                        <input type="number" class="form-input" id="squareFeet" placeholder="1500" min="500" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Zip Code</label>
+                        <input type="text" class="form-input" id="zipCode" placeholder="75201" maxlength="5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Year Built</label>
+                        <input type="number" class="form-input" id="yearBuilt" placeholder="2000" min="1900" max="2024">
+                    </div>
+                </div>
+
+                <button type="submit" class="estimate-btn">
+                    Estimate Rent
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <div class="results-header">
+                <h2 class="results-title">Rental Estimate Results</h2>
+            </div>
+
+            <div class="estimate-display" id="estimateDisplay">
+                <!-- Estimate will be populated by JavaScript -->
+            </div>
+
+            <div class="breakdown-section" id="breakdownSection">
+                <h3 class="breakdown-title">Estimate Breakdown</h3>
+                <div class="breakdown-grid" id="breakdownGrid">
+                    <!-- Breakdown will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Comparison -->
+        <div class="market-comparison" id="marketComparison" style="display: none;">
+            <h3 class="comparison-title">Market Comparison</h3>
+            <div class="comparison-grid" id="comparisonGrid">
+                <!-- Market comparison will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Educational Content -->
+        <div class="educational-section">
+            <h2 class="educational-title">Understanding Rental Estimates</h2>
+            
+            <div class="educational-grid">
+                <div class="educational-card">
+                    <h4>Market-Based Pricing</h4>
+                    <p>
+                        Rental estimates are based on comparable properties in your area, 
+                        considering factors like size, amenities, and market conditions.
+                    </p>
+                </div>
+                
+                <div class="educational-card">
+                    <h4>Property Features</h4>
+                    <p>
+                        Bedrooms, bathrooms, square footage, and property type significantly 
+                        impact rental rates. Additional amenities can command premium pricing.
+                    </p>
+                </div>
+                
+                <div class="educational-card">
+                    <h4>Location Factors</h4>
+                    <p>
+                        Proximity to schools, transportation, shopping, and employment centers 
+                        all influence rental demand and pricing in your market.
+                    </p>
+                </div>
+                
+                <div class="educational-card">
+                    <h4>Seasonal Variations</h4>
+                    <p>
+                        Rental markets can experience seasonal fluctuations. Consider timing 
+                        your listing to maximize rental income potential.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('rentForm');
+    const resultsSection = document.getElementById('resultsSection');
+    const estimateDisplay = document.getElementById('estimateDisplay');
+    const breakdownGrid = document.getElementById('breakdownGrid');
+    const marketComparison = document.getElementById('marketComparison');
+    const comparisonGrid = document.getElementById('comparisonGrid');
+    const estimateBtn = form.querySelector('.estimate-btn');
+
+    form.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        // Disable button and show loading state
+        estimateBtn.disabled = true;
+        estimateBtn.textContent = 'Estimating...';
+        
+        try {
+            const formData = {
+                property_type: document.getElementById('propertyType').value,
+                bedrooms: parseInt(document.getElementById('bedrooms').value),
+                bathrooms: parseFloat(document.getElementById('bathrooms').value),
+                square_feet: parseFloat(document.getElementById('squareFeet').value),
+                zip_code: document.getElementById('zipCode').value,
+                year_built: parseInt(document.getElementById('yearBuilt').value) || 2000
+            };
+
+            const response = await fetch('/api/rent/estimate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                displayResults(result.data);
+                resultsSection.classList.add('show');
+            } else {
+                alert('Error estimating rent: ' + result.error);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('An error occurred while estimating rent. Please try again.');
+        } finally {
+            // Re-enable button
+            estimateBtn.disabled = false;
+            estimateBtn.textContent = 'Estimate Rent';
+        }
+    });
+
+    function displayResults(data) {
+        // Display main estimate
+        estimateDisplay.innerHTML = `
+            <div class="estimate-amount">$${data.estimated_rent.toLocaleString()}</div>
+            <div class="estimate-range">Range: $${data.low_estimate.toLocaleString()} - $${data.high_estimate.toLocaleString()}</div>
+            <div class="estimate-note">Estimated monthly rental income based on market analysis</div>
+        `;
+
+        // Display breakdown
+        breakdownGrid.innerHTML = `
+            <div class="breakdown-item">
+                <span class="breakdown-label">Base Calculation</span>
+                <span class="breakdown-value">$${data.base_calculation.toLocaleString()}</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Bedroom Adjustment</span>
+                <span class="breakdown-value">$${data.adjustments.bedrooms.toLocaleString()}</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Bathroom Adjustment</span>
+                <span class="breakdown-value">$${data.adjustments.bathrooms.toLocaleString()}</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Age Adjustment</span>
+                <span class="breakdown-value">$${data.adjustments.age.toLocaleString()}</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="breakdown-label">Market Multiplier</span>
+                <span class="breakdown-value">${data.adjustments.market}x</span>
+            </div>
+        `;
+
+        // Display market comparison
+        const zipCode = document.getElementById('zipCode').value;
+        if (zipCode) {
+            marketComparison.style.display = 'block';
+            
+            // Sample market data (in real app, this would come from API)
+            const marketData = {
+                '75201': { avg_rent: 2800, median_rent: 2650, market_trend: '+4.2%' },
+                '78701': { avg_rent: 3200, median_rent: 3100, market_trend: '+5.1%' },
+                '77001': { avg_rent: 2400, median_rent: 2300, market_trend: '+3.8%' },
+                '78201': { avg_rent: 2200, median_rent: 2100, market_trend: '+4.5%' }
+            };
+
+            const market = marketData[zipCode] || { avg_rent: 2500, median_rent: 2400, market_trend: '+3.5%' };
+
+            comparisonGrid.innerHTML = `
+                <div class="comparison-card">
+                    <div class="comparison-label">Your Estimate</div>
+                    <div class="comparison-value">$${data.estimated_rent.toLocaleString()}</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-label">Market Average</div>
+                    <div class="comparison-value">$${market.avg_rent.toLocaleString()}</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-label">Market Median</div>
+                    <div class="comparison-value">$${market.median_rent.toLocaleString()}</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-label">Market Trend</div>
+                    <div class="comparison-value">${market.market_trend}</div>
+                </div>
+            `;
+        }
+
+        // Scroll to results
+        resultsSection.scrollIntoView({ behavior: 'smooth' });
+    }
+});
+</script>
+{% endblock %} 

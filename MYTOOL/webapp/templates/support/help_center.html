@@ -1,0 +1,515 @@
+{% extends "base.html" %}
+
+{% block title %}Help Center - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+/* ============================================================================
+   HANDMEHOMES HELP CENTER - ULTRA PROFESSIONAL DESIGN
+   ============================================================================ */
+
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --tertiary-black: #6b7280;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --warning-orange: #f59e0b;
+    --danger-red: #ef4444;
+    --text-white: #ffffff;
+    --text-gray-100: #f3f4f6;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --text-gray-500: #6b7280;
+    --text-gray-600: #4b5563;
+    --text-gray-700: #374151;
+    --text-gray-800: #1f2937;
+    --text-gray-900: #111827;
+    --border-gray: #374151;
+    --border-light: #4b5563;
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    --border-radius: 8px;
+    --border-radius-lg: 12px;
+    --border-radius-xl: 16px;
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+body {
+    background: #ffffff;
+    color: #111827;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.help-center-page {
+    padding: 2rem 0;
+    min-height: 100vh;
+    background: #ffffff;
+    position: relative;
+}
+
+.help-center-page .container {
+    position: relative;
+    z-index: 2;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+}
+
+/* ============================================================================
+   PAGE HEADER
+   ============================================================================ */
+
+.page-header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2rem 0;
+}
+
+.page-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #111827;
+    margin-bottom: 1rem;
+    letter-spacing: -0.025em;
+    position: relative;
+}
+
+.page-title::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80px;
+    height: 3px;
+    background: #111827;
+    border-radius: 2px;
+}
+
+.page-subtitle {
+    font-size: 1.25rem;
+    color: #374151;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+    font-weight: 400;
+}
+
+/* ============================================================================
+   SEARCH SECTION
+   ============================================================================ */
+
+.search-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius-xl);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    margin-bottom: 3rem;
+    position: relative;
+}
+
+.search-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+}
+
+.search-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.search-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.search-form {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.search-input {
+    flex: 1;
+    padding: 1rem 1.5rem;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius);
+    background: #ffffff;
+    color: #111827;
+    font-size: 1rem;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.1);
+    background: #ffffff;
+}
+
+.search-input::placeholder {
+    color: #6b7280;
+}
+
+.search-btn {
+    background: #111827;
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 1rem 2rem;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.search-btn:hover {
+    background: #000000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================================
+   CATEGORIES SECTION
+   ============================================================================ */
+
+.categories-section {
+    margin-bottom: 3rem;
+}
+
+.categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.category-card {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius-xl);
+    padding: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.category-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.15);
+}
+
+.category-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.category-description {
+    color: #374151;
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+}
+
+.category-articles {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.category-articles li {
+    margin-bottom: 0.75rem;
+}
+
+.category-articles a {
+    color: #111827;
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: var(--transition);
+    display: block;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.category-articles a:hover {
+    color: #000000;
+    background: #f9fafb;
+    padding-left: 0.5rem;
+}
+
+/* ============================================================================
+   CONTACT SECTION
+   ============================================================================ */
+
+.contact-section {
+    background: #ffffff;
+    border: 2px solid #111827;
+    border-radius: var(--border-radius-xl);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+    padding: 2rem;
+    text-align: center;
+    position: relative;
+}
+
+.contact-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #111827;
+}
+
+.contact-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 1rem;
+}
+
+.contact-description {
+    color: #374151;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+}
+
+.contact-btn {
+    background: #111827;
+    border: none;
+    border-radius: var(--border-radius);
+    padding: 1rem 2rem;
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transition);
+    text-decoration: none;
+    display: inline-block;
+}
+
+.contact-btn:hover {
+    background: #000000;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* ============================================================================
+   RESPONSIVE DESIGN
+   ============================================================================ */
+
+@media (max-width: 768px) {
+    .container {
+        padding: 0 1rem;
+    }
+    
+    .page-title {
+        font-size: 2.5rem;
+    }
+    
+    .search-form {
+        flex-direction: column;
+    }
+    
+    .categories-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .category-card {
+        padding: 1.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-title {
+        font-size: 2rem;
+    }
+    
+    .page-subtitle {
+        font-size: 1.1rem;
+    }
+    
+    .search-section,
+    .contact-section {
+        padding: 1.5rem;
+    }
+}
+
+/* ============================================================================
+   ANIMATIONS
+   ============================================================================ */
+
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+.fade-in:nth-child(1) { animation-delay: 0s; }
+.fade-in:nth-child(2) { animation-delay: 0.1s; }
+.fade-in:nth-child(3) { animation-delay: 0.2s; }
+.fade-in:nth-child(4) { animation-delay: 0.3s; }
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hidden {
+    display: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="help-center-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Help Center</h1>
+            <p class="page-subtitle">Find answers to your questions and learn how to make the most of HandMeHomes.</p>
+        </div>
+        
+        <div class="search-section">
+            <div class="search-container">
+                <h2 class="search-title">Search for Help</h2>
+                <form class="search-form" id="searchForm">
+                    <input type="text" class="search-input" id="searchInput" placeholder="Search for articles, guides, or topics..." required>
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="categories-section">
+            <div class="categories-grid">
+                <div class="category-card">
+                    <h3 class="category-title">Getting Started</h3>
+                    <p class="category-description">Learn the basics of using HandMeHomes for your real estate investment analysis.</p>
+                    <ul class="category-articles">
+                        <li><a href="#">How to create your first property analysis</a></li>
+                        <li><a href="#">Understanding the dashboard</a></li>
+                        <li><a href="#">Setting up your account</a></li>
+                        <li><a href="#">Navigating the platform</a></li>
+                    </ul>
+                </div>
+                
+                <div class="category-card">
+                    <h3 class="category-title">Property Analysis</h3>
+                    <p class="category-description">Master the tools and techniques for analyzing real estate investments.</p>
+                    <ul class="category-articles">
+                        <li><a href="#">Cash flow analysis guide</a></li>
+                        <li><a href="#">ROI calculation methods</a></li>
+                        <li><a href="#">Market research techniques</a></li>
+                        <li><a href="#">Property comparison tools</a></li>
+                    </ul>
+                </div>
+                
+                <div class="category-card">
+                    <h3 class="category-title">Account & Billing</h3>
+                    <p class="category-description">Manage your account settings, subscription, and billing information.</p>
+                    <ul class="category-articles">
+                        <li><a href="#">Updating your profile</a></li>
+                        <li><a href="#">Managing your subscription</a></li>
+                        <li><a href="#">Payment methods</a></li>
+                        <li><a href="#">Account security</a></li>
+                    </ul>
+                </div>
+                
+                <div class="category-card">
+                    <h3 class="category-title">Advanced Features</h3>
+                    <p class="category-description">Explore advanced tools and features for experienced investors.</p>
+                    <ul class="category-articles">
+                        <li><a href="#">Portfolio management</a></li>
+                        <li><a href="#">Market trend analysis</a></li>
+                        <li><a href="#">Investment strategies</a></li>
+                        <li><a href="#">Data export options</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="contact-section">
+            <h2 class="contact-title">Still Need Help?</h2>
+            <p class="contact-description">Can't find what you're looking for? Our support team is here to help.</p>
+            <a href="{{ url_for('messages.user_messages') }}" class="contact-btn">Contact Support</a>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    
+    searchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const query = searchInput.value.trim();
+        if (query) {
+            // For now, just show an alert. In a real implementation, this would search the knowledge base
+            alert('Search functionality will be implemented soon. You searched for: ' + query);
+        }
+    });
+    
+    // Add smooth animations
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver(function(entries) {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    // Observe all cards for animation
+    document.querySelectorAll('.category-card, .search-section, .contact-section').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+});
+</script>
+{% endblock %} 

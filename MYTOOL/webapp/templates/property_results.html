@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}Property Analysis Results - {{ property_address }}{% endblock %}
+
+{% block head %}
+{{ super() }}
+<!-- React and ReactDOM -->
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<!-- Recharts for charting -->
+<script src="https://unpkg.com/recharts@2.10.4/dist/Recharts.js"></script>
+<!-- jsPDF for PDF export -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<!-- TailwindCSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary': '#10b981',
+                    'secondary': '#3b82f6',
+                    'danger': '#ef4444',
+                    'warning': '#f59e0b',
+                    'success': '#10b981',
+                    'info': '#0ea5e9',
+                    'dark': '#111827',
+                    'light': '#f3f4f6',
+                }
+            }
+        }
+    }
+</script>
+<!-- Custom Results Page Styles -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/property_results.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="property-results-root" class="min-h-screen bg-gray-50">
+    <!-- Loading State -->
+    <div id="loading-overlay" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
+        <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+            <p class="mt-4 text-lg text-gray-700">Loading Property Analysis...</p>
+        </div>
+    </div>
+    
+    <!-- Fallback Content (will show if React fails) -->
+    <div id="fallback-content" class="hidden p-8">
+        <div class="max-w-7xl mx-auto">
+            <h1 class="text-3xl font-bold text-gray-900 mb-6">Property Analysis Results</h1>
+            <div class="bg-white rounded-lg shadow p-6">
+                <h2 class="text-xl font-semibold mb-4">Debug Information</h2>
+                <button onclick="showDebugInfo()" class="bg-blue-500 text-white px-4 py-2 rounded mb-4">
+                    Show Debug Info
+                </button>
+                <div id="debug-info" class="text-sm text-gray-600 space-y-2">
+                    <p>Click the button above to show debug information...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Property Data Script -->
+<script>
+    console.log('🔍 DEBUG: Script block executing');
+    
+    // Create fallback CalculationUtils immediately
+    if (!window.CalculationUtils) {
+        console.log('🔍 DEBUG: Creating fallback CalculationUtils immediately');
+        window.CalculationUtils = {
+            formatCurrency: (value, decimals = 0) => {
+                if (value === null || value === undefined || isNaN(value)) return '$0';
+                return new Intl.NumberFormat('en-US', {
+                    style: 'currency',
+                    currency: 'USD',
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                }).format(value);
+            },
+            formatPercentage: (value, decimals = 2) => {
+                if (value === null || value === undefined || isNaN(value)) return '0%';
+                return `${value.toFixed(decimals)}%`;
+            },
+            formatNumber: (value, decimals = 0) => {
+                if (value === null || value === undefined || isNaN(value)) return '0';
+                return new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: decimals,
+                    maximumFractionDigits: decimals
+                }).format(value);
+            },
+            getStatusTagClass: (status) => {
+                switch (status?.toLowerCase()) {
+                    case 'active': return 'status-active';
+                    case 'pending': return 'status-pending';
+                    case 'distressed': return 'status-distressed';
+                    default: return 'status-active';
+                }
+            },
+            getValueColorClass: (value, isPositiveBetter = true) => {
+                if (value === null || value === undefined || isNaN(value)) return 'value-neutral';
+                if (isPositiveBetter) {
+                    return value > 0 ? 'value-positive' : value < 0 ? 'value-negative' : 'value-neutral';
+                } else {
+                    return value < 0 ? 'value-positive' : value > 0 ? 'value-negative' : 'value-neutral';
+                }
+            }
+        };
+    }
+    
+    // Pass property data from Flask to React
+    window.propertyData = {{ property_data | tojson | safe }};
+    window.calculationsData = {{ calculations | tojson | safe }};
+    window.comprehensiveData = {{ comprehensive_data | tojson | safe if comprehensive_data else 'null' }};
+    window.aiAnalysis = {{ ai_analysis | tojson | safe if ai_analysis else 'null' }};
+    window.propertyAddress = {{ property_address | tojson | safe }};
+    
+    // Debug logging
+    console.log('🔍 DEBUG: Property Data:', window.propertyData);
+    console.log('🔍 DEBUG: Calculations Data:', window.calculationsData);
+    console.log('🔍 DEBUG: Comprehensive Data:', window.comprehensiveData);
+    console.log('🔍 DEBUG: AI Analysis:', window.aiAnalysis);
+    console.log('🔍 DEBUG: Property Address:', window.propertyAddress);
+    console.log('🔍 DEBUG: CalculationUtils available:', !!window.CalculationUtils);
+    
+    // Create fallback chart components immediately
+    if (!window.LineChart) {
+        console.log('🔍 DEBUG: Creating fallback LineChart immediately');
+        window.LineChart = ({ data, width = 400, height = 200, title = "Chart" }) => {
+            const { createElement: h } = React;
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                return h('div', { className: 'text-center text-gray-500 p-4' }, 'No data available');
+            }
+            return h('div', { className: 'chart-container' },
+                h('h3', { className: 'text-sm font-semibold text-gray-700 mb-2' }, title),
+                h('div', { className: 'bg-white border rounded-lg p-4 text-center' },
+                    h('p', { className: 'text-gray-500' }, 'Chart data available')
+                )
+            );
+        };
+    }
+    
+    if (!window.BarChart) {
+        console.log('🔍 DEBUG: Creating fallback BarChart immediately');
+        window.BarChart = ({ data, width = 400, height = 200, title = "Chart" }) => {
+            const { createElement: h } = React;
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                return h('div', { className: 'text-center text-gray-500 p-4' }, 'No data available');
+            }
+            return h('div', { className: 'chart-container' },
+                h('h3', { className: 'text-sm font-semibold text-gray-700 mb-2' }, title),
+                h('div', { className: 'bg-white border rounded-lg p-4 text-center' },
+                    h('p', { className: 'text-gray-500' }, 'Chart data available')
+                )
+            );
+        };
+    }
+    
+    if (!window.PieChart) {
+        console.log('🔍 DEBUG: Creating fallback PieChart immediately');
+        window.PieChart = ({ data, width = 400, height = 200, title = "Chart" }) => {
+            const { createElement: h } = React;
+            if (!data || !Array.isArray(data) || data.length === 0) {
+                return h('div', { className: 'text-center text-gray-500 p-4' }, 'No data available');
+            }
+            return h('div', { className: 'chart-container' },
+                h('h3', { className: 'text-sm font-semibold text-gray-700 mb-2' }, title),
+                h('div', { className: 'bg-white border rounded-lg p-4 text-center' },
+                    h('p', { className: 'text-gray-500' }, 'Chart data available')
+                )
+            );
+        };
+    }
+    
+    // Check if chart components are loaded
+    console.log('🔍 DEBUG: LineChart available:', !!window.LineChart);
+    console.log('🔍 DEBUG: BarChart available:', !!window.BarChart);
+    console.log('🔍 DEBUG: PieChart available:', !!window.PieChart);
+    
+    if (!window.LineChart || !window.BarChart || !window.PieChart) {
+        console.error('❌ ERROR: Chart components not loaded!');
+    }
+    
+    // Test if we can access the fallback content
+    console.log('🔍 DEBUG: Testing fallback content access');
+    setTimeout(() => {
+        const fallbackContent = document.getElementById('fallback-content');
+        console.log('🔍 DEBUG: Fallback content element found:', !!fallbackContent);
+        if (fallbackContent) {
+            console.log('🔍 DEBUG: Fallback content classes:', fallbackContent.className);
+        }
+    }, 1000);
+    
+    // Manual trigger for debugging
+    window.showDebugInfo = function() {
+        console.log('🔍 DEBUG: Manual debug trigger called');
+        const fallbackContent = document.getElementById('fallback-content');
+        const debugInfo = document.getElementById('debug-info');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'none';
+        }
+        
+        if (fallbackContent && debugInfo) {
+            fallbackContent.classList.remove('hidden');
+            debugInfo.innerHTML = `
+                <p><strong>Manual Debug Trigger</strong></p>
+                <p><strong>Property Data Available:</strong> ${!!window.propertyData}</p>
+                <p><strong>Calculations Available:</strong> ${!!window.calculationsData}</p>
+                <p><strong>Comprehensive Data Available:</strong> ${!!window.comprehensiveData}</p>
+                <p><strong>AI Analysis Available:</strong> ${!!window.aiAnalysis}</p>
+                <p><strong>Property Address:</strong> ${window.propertyAddress || 'Not available'}</p>
+                <p><strong>React Available:</strong> ${!!window.React}</p>
+                <p><strong>ReactDOM Available:</strong> ${!!window.ReactDOM}</p>
+                <p><strong>DataMapper Available:</strong> ${!!window.DataMapper}</p>
+                <p><strong>ResultsLayout Available:</strong> ${!!window.ResultsLayout}</p>
+                <hr class="my-4">
+                <p><strong>Property Data Preview:</strong></p>
+                <pre class="text-xs bg-gray-100 p-2 rounded overflow-auto max-h-32">${JSON.stringify(window.propertyData, null, 2).substring(0, 500)}...</pre>
+                <p><strong>Calculations Preview:</strong></p>
+                <pre class="text-xs bg-gray-100 p-2 rounded overflow-auto max-h-32">${JSON.stringify(window.calculationsData, null, 2).substring(0, 500)}...</pre>
+            `;
+        }
+    };
+    
+    // Also expose a function to manually show fallback content
+    window.showFallbackContent = function() {
+        console.log('🔍 DEBUG: Manually showing fallback content');
+        const fallbackContent = document.getElementById('fallback-content');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        
+        if (loadingOverlay) {
+            loadingOverlay.style.display = 'none';
+        }
+        
+        if (fallbackContent) {
+            fallbackContent.classList.remove('hidden');
+        }
+    };
+</script>
+
+<!-- React Components -->
+<script src="{{ url_for('static', filename='js/react-results/utils/dataMapping.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/utils/calculations.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Charts/LineChart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Charts/BarChart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Charts/PieChart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/HeaderCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/PropertySnapshotCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/OwnershipCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/ValueAnalysisCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/RentalMarketCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/MortgageDebtCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/OpportunityCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/AdvancedMetricsCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/MarketIntelCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Cards/RiskIntelCard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Tables/BuyHoldProjection.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/components/Layout/ResultsLayout.js') }}"></script>
+<script src="{{ url_for('static', filename='js/react-results/PropertyResultsApp.js') }}"></script>
+
+{% endblock %} 

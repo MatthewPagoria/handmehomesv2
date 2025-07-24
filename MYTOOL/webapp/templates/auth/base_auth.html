@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HandMeHomes - Professional Access{% endblock %}</title>
+    
+    <!-- Professional Fonts -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Source+Sans+Pro:wght@400;600&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Professional Stylesheets -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/corporate-professional.css') }}">
+    
+    <style>
+        /* Additional Professional Auth Styles */
+        body {
+            background: var(--corporate-gradient-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .auth-page-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-xl) var(--space-lg);
+        }
+        
+        .auth-brand-section {
+            background: var(--corporate-gradient-primary);
+            color: white;
+            padding: var(--space-3xl);
+            border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 600px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .auth-brand-section * {
+            color: white !important;
+        }
+        
+        .auth-brand-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="0.5"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+            opacity: 0.6;
+        }
+        
+        .auth-brand-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .auth-brand-logo {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-2xl);
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+        
+        .auth-brand-logo-icon {
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius-medium);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: var(--space-md);
+            font-size: 1.5rem;
+        }
+        
+        .auth-brand-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: var(--space-md);
+            line-height: 1.2;
+        }
+        
+        .auth-brand-subtitle {
+            font-size: 1.125rem;
+            opacity: 0.9;
+            line-height: 1.6;
+            margin-bottom: var(--space-xl);
+        }
+        
+        .auth-brand-features {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .auth-brand-features li {
+            display: flex;
+            align-items: center;
+            margin-bottom: var(--space-md);
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+        
+        .auth-brand-features li i {
+            margin-right: var(--space-md);
+            color: rgba(255, 255, 255, 0.8);
+            width: 20px;
+        }
+        
+        .auth-brand-features li i {
+            color: rgba(255, 255, 255, 0.9) !important;
+        }
+        
+        .auth-form-section {
+            background: var(--corporate-white);
+            padding: var(--space-3xl);
+            border-radius: 0 var(--radius-xl) var(--radius-xl) 0;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-width: 450px;
+        }
+        
+        .auth-main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            max-width: 1000px;
+            width: 100%;
+            box-shadow: var(--corporate-shadow-elegant);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+        }
+        
+        /* Professional Form Overrides */
+        .corporate-form-container {
+            max-width: none;
+            margin: 0;
+            background: transparent;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            border: none;
+        }
+        
+        .corporate-form-header {
+            margin-bottom: var(--space-2xl);
+        }
+        
+        .corporate-form-title {
+            font-size: 2rem;
+            margin-bottom: var(--space-sm);
+        }
+        
+        .corporate-form-subtitle {
+            font-size: 1rem;
+            color: var(--corporate-dark-gray);
+        }
+        
+        .form-control {
+            padding: var(--space-md);
+            border: 2px solid var(--corporate-silver);
+            border-radius: var(--radius-medium);
+            font-size: 1rem;
+            font-family: var(--corporate-font-primary);
+            transition: var(--transition-medium);
+            background: var(--corporate-white);
+            width: 100%;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--corporate-accent);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        .btn-primary {
+            background: var(--corporate-accent);
+            color: white;
+            border: none;
+            padding: var(--space-md) var(--space-xl);
+            border-radius: var(--radius-medium);
+            font-weight: 600;
+            font-size: 1rem;
+            width: 100%;
+            transition: var(--transition-elegant);
+            cursor: pointer;
+            box-shadow: var(--corporate-shadow-small);
+        }
+        
+        .btn-primary:hover {
+            background: var(--corporate-light-blue);
+            transform: translateY(-1px);
+            box-shadow: var(--corporate-shadow-medium);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .auth-main-container {
+                grid-template-columns: 1fr;
+                max-width: 500px;
+            }
+            
+            .auth-brand-section {
+                border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+                min-height: 300px;
+                padding: var(--space-xl);
+            }
+            
+            .auth-form-section {
+                border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+                min-height: auto;
+                min-width: auto;
+                padding: var(--space-xl);
+            }
+            
+            .auth-brand-title {
+                font-size: 2rem;
+            }
+            
+            .auth-brand-features {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Professional Auth Header -->
+    <header class="corporate-header">
+        <div class="corporate-header-content">
+            <a href="{{ url_for('index') }}" class="corporate-logo">
+                <div class="corporate-logo-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <span>HandMeHomes</span>
+            </a>
+            <nav class="corporate-nav">
+                <a href="{{ url_for('index') }}" class="corporate-nav-link">
+                    <i class="fas fa-home"></i>
+                    Home
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Professional Auth Container -->
+    <div class="auth-page-container">
+        <div class="auth-main-container">
+            <!-- Professional Brand Section -->
+            <div class="auth-brand-section">
+                <div class="auth-brand-content">
+                    <div class="auth-brand-logo">
+                        <div class="auth-brand-logo-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <span>Professional Platform</span>
+                    </div>
+                    <h1 class="auth-brand-title">Enterprise-Grade Real Estate Analytics</h1>
+                    <p class="auth-brand-subtitle">
+                        Join institutional investors and real estate professionals who trust our platform for critical investment decisions.
+                    </p>
+                    <ul class="auth-brand-features">
+                        <li>
+                            <i class="fas fa-shield-check"></i>
+                            Bank-grade security and data protection
+                        </li>
+                        <li>
+                            <i class="fas fa-chart-area"></i>
+                            Institutional-quality financial modeling
+                        </li>
+                        <li>
+                            <i class="fas fa-database"></i>
+                            Real-time market data and analytics
+                        </li>
+                        <li>
+                            <i class="fas fa-users"></i>
+                            Trusted by investment professionals
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Professional Form Section -->
+            <div class="auth-form-section">
+                <div class="corporate-form-container">
+                    <div class="corporate-form-header">
+                        <h2 class="corporate-form-title">{% block auth_title %}Professional Access{% endblock %}</h2>
+                        <p class="corporate-form-subtitle">Access your professional investment platform</p>
+                    </div>
+
+                    <!-- Professional Flash Messages -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            <div style="margin-bottom: var(--space-lg);">
+                                {% for category, message in messages %}
+                                    <div class="corporate-alert corporate-alert-{{ 'danger' if category == 'error' else category }}">
+                                        {{ message }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Form Content -->
+                    {% block content %}{% endblock %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Professional Footer -->
+    <footer style="background: var(--corporate-charcoal); color: rgba(255, 255, 255, 0.8); padding: var(--space-lg) 0; text-align: center;">
+        <div style="max-width: 1200px; margin: 0 auto; padding: 0 var(--space-xl);">
+            <p style="margin: 0; font-size: 0.9rem;">&copy; 2024 HandMeHomes. Professional Real Estate Investment Platform.</p>
+        </div>
+    </footer>
+
+    <!-- Professional Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // Professional form enhancements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add professional focus effects
+            const inputs = document.querySelectorAll('.form-control');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+
+            // Professional form validation feedback
+            const form = document.querySelector('form');
+            if (form) {
+                form.addEventListener('submit', function() {
+                    const submitBtn = this.querySelector('.btn-primary');
+                    if (submitBtn) {
+                        submitBtn.innerHTML = '<div class="corporate-loading"><div class="corporate-spinner"></div>Processing...</div>';
+                        submitBtn.disabled = true;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

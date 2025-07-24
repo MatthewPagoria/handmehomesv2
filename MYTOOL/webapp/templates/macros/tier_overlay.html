@@ -1,0 +1,460 @@
+{% macro tier_restricted_card(feature_id, content, class="") %}
+{#
+🎯 TIER RESTRICTED CARD MACRO
+
+This macro wraps any content in a tier-restricted container that will show
+an overlay if the user doesn't have access to the feature.
+
+Usage:
+{% call tier_restricted_card('investment_metrics') %}
+    <div class="investment-metrics-card">
+        <!-- Your card content here -->
+    </div>
+{% endcall %}
+#}
+<div class="tier-restricted-wrapper {{ class }}" data-feature="{{ feature_id }}">
+    {{ content }}
+    {{ render_overlay(feature_id) }}
+</div>
+{% endmacro %}
+
+{% macro render_overlay(feature_id) %}
+{#
+🎨 RENDER OVERLAY MACRO
+
+Renders the overlay HTML for a specific feature if the user doesn't have access.
+#}
+{% if tier_gating_system.can_access_feature(feature_id) %}
+    {# User has access - no overlay needed #}
+{% else %}
+    {% set config = tier_gating_system.generate_overlay_config(feature_id) %}
+    <div class="tier-restricted-overlay" data-feature="{{ feature_id }}">
+        <div class="overlay-backdrop"></div>
+        <div class="overlay-content">
+            <div class="overlay-icon">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <circle cx="12" cy="16" r="1"></circle>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <div class="overlay-title">{{ config.feature_name }}</div>
+            <div class="overlay-description">{{ config.upgrade_message }}</div>
+            <div class="overlay-actions">
+                <a href="{{ config.upgrade_url }}" class="overlay-upgrade-btn" data-tier="{{ config.required_tier }}">
+                    {{ config.upgrade_cta }}
+                </a>
+                <button class="overlay-preview-btn" data-feature="{{ feature_id }}">
+                    Quick Preview
+                </button>
+            </div>
+            <div class="overlay-tier-info">
+                Current: <span class="tier-badge tier-{{ config.current_tier }}">{{ config.current_tier|title }}</span>
+                Required: <span class="tier-badge tier-{{ config.required_tier }}">{{ config.required_tier|title }}</span>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endmacro %}
+
+{% macro tier_badge(tier, size="normal") %}
+{#
+🏷️ TIER BADGE MACRO
+
+Renders a tier badge with appropriate styling.
+#}
+<span class="tier-badge tier-{{ tier }} {% if size == 'large' %}tier-badge-large{% elif size == 'small' %}tier-badge-small{% endif %}">
+    {{ tier|title }}
+</span>
+{% endmacro %}
+
+{% macro upgrade_prompt_card(features, suggested_tier) %}
+{#
+🚀 UPGRADE PROMPT CARD MACRO
+
+Renders a card prompting the user to upgrade to access locked features.
+#}
+<div class="upgrade-prompt-card">
+    <div class="upgrade-prompt-header">
+        <div class="upgrade-prompt-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7v10c0 5.55 3.84 10 9 10s9-4.45 9-10V7L12 2z"></path>
+                <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+        </div>
+        <h3>Unlock {{ features|length }} Premium Features</h3>
+    </div>
+    
+    <div class="upgrade-prompt-features">
+        {% for feature in features[:3] %}
+        <div class="upgrade-feature-item">
+            <div class="upgrade-feature-icon">✨</div>
+            <div class="upgrade-feature-content">
+                <div class="upgrade-feature-name">{{ feature.name }}</div>
+                <div class="upgrade-feature-description">{{ feature.description }}</div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        {% if features|length > 3 %}
+        <div class="upgrade-feature-more">
+            +{{ features|length - 3 }} more features
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="upgrade-prompt-cta">
+        <a href="{{ url_for('pricing_page') }}" class="upgrade-prompt-btn">
+            Upgrade to {{ suggested_tier|title }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M12 5l7 7-7 7"></path>
+            </svg>
+        </a>
+        <div class="upgrade-prompt-pricing">
+            Starting at $20/month
+        </div>
+    </div>
+</div>
+{% endmacro %}
+
+{% macro feature_comparison_table() %}
+{#
+📊 FEATURE COMPARISON TABLE MACRO
+
+Renders a comparison table showing which features are available at each tier.
+#}
+<div class="feature-comparison-table">
+    <div class="comparison-header">
+        <div class="comparison-feature-col">Features</div>
+        <div class="comparison-tier-col">
+            {{ tier_badge('free', 'small') }}
+        </div>
+        <div class="comparison-tier-col">
+            {{ tier_badge('starter', 'small') }}
+        </div>
+        <div class="comparison-tier-col">
+            {{ tier_badge('pro', 'small') }}
+        </div>
+    </div>
+    
+    {% for category, features in tier_gating_system.features.items() | groupby('category') %}
+    <div class="comparison-category">
+        <div class="comparison-category-header">{{ category|title }}</div>
+        {% for feature in features %}
+        <div class="comparison-feature-row">
+            <div class="comparison-feature-name">
+                {{ feature.name }}
+                <div class="comparison-feature-desc">{{ feature.description }}</div>
+            </div>
+            <div class="comparison-feature-free">
+                {% if feature.required_tier.value == 'free' %}
+                    <span class="feature-check">✓</span>
+                {% else %}
+                    <span class="feature-cross">✗</span>
+                {% endif %}
+            </div>
+            <div class="comparison-feature-starter">
+                {% if feature.required_tier.value in ['free', 'starter'] %}
+                    <span class="feature-check">✓</span>
+                {% else %}
+                    <span class="feature-cross">✗</span>
+                {% endif %}
+            </div>
+            <div class="comparison-feature-pro">
+                <span class="feature-check">✓</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro tier_status_indicator() %}
+{#
+📈 TIER STATUS INDICATOR MACRO
+
+Shows the user's current tier status and usage.
+#}
+{% set tier_summary = tier_gating_system.get_tier_summary() %}
+<div class="tier-status-indicator">
+    <div class="tier-status-current">
+        {{ tier_badge(tier_summary.user_tier, 'normal') }}
+        <div class="tier-status-features">
+            {{ tier_summary.unlocked_count }}/{{ tier_summary.total_features }} features
+        </div>
+    </div>
+    
+    <div class="tier-status-progress">
+        <div class="progress-bar">
+            <div class="progress-fill" style="width: {{ tier_summary.access_percentage }}%"></div>
+        </div>
+        <div class="progress-text">{{ tier_summary.access_percentage|round|int }}% unlocked</div>
+    </div>
+    
+    {% if tier_summary.next_tier %}
+    <div class="tier-status-upgrade">
+        <a href="{{ url_for('pricing_page') }}" class="tier-status-upgrade-btn">
+            Upgrade to {{ tier_summary.next_tier|title }}
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endmacro %}
+
+{% macro overlay_css() %}
+{#
+🎨 OVERLAY CSS MACRO
+
+Includes the CSS for the overlay system.
+#}
+<style>
+{{ overlay_renderer.get_overlay_css() }}
+
+/* Additional component styles */
+.upgrade-prompt-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin: 2rem 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.upgrade-prompt-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.upgrade-prompt-icon {
+    color: #fbbf24;
+}
+
+.upgrade-prompt-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.upgrade-prompt-features {
+    margin-bottom: 2rem;
+}
+
+.upgrade-feature-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.upgrade-feature-item:last-child {
+    border-bottom: none;
+}
+
+.upgrade-feature-icon {
+    font-size: 1.25rem;
+}
+
+.upgrade-feature-name {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.upgrade-feature-description {
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.upgrade-feature-more {
+    text-align: center;
+    padding: 1rem;
+    font-style: italic;
+    opacity: 0.8;
+}
+
+.upgrade-prompt-cta {
+    text-align: center;
+}
+
+.upgrade-prompt-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: white;
+    color: #667eea;
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    margin-bottom: 0.5rem;
+}
+
+.upgrade-prompt-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    color: #667eea;
+    text-decoration: none;
+}
+
+.upgrade-prompt-pricing {
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.tier-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: #f8fafc;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.tier-status-current {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tier-status-features {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.tier-status-progress {
+    flex: 1;
+    text-align: center;
+}
+
+.progress-bar {
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 0.25rem;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #059669);
+    transition: width 0.5s ease;
+}
+
+.progress-text {
+    font-size: 0.75rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.tier-status-upgrade-btn {
+    background: #6366f1;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tier-status-upgrade-btn:hover {
+    background: #4f46e5;
+    color: white;
+    text-decoration: none;
+}
+
+/* Feature comparison table */
+.feature-comparison-table {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin: 2rem 0;
+}
+
+.comparison-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 1rem;
+    background: #f8fafc;
+    padding: 1rem;
+    font-weight: 600;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.comparison-category-header {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    color: #374151;
+    padding: 1rem;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.comparison-feature-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    border-bottom: 1px solid #f3f4f6;
+    align-items: center;
+}
+
+.comparison-feature-name {
+    font-weight: 500;
+}
+
+.comparison-feature-desc {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+
+.feature-check {
+    color: #10b981;
+    font-weight: bold;
+    font-size: 1.125rem;
+}
+
+.feature-cross {
+    color: #ef4444;
+    font-weight: bold;
+    font-size: 1.125rem;
+}
+
+@media (max-width: 768px) {
+    .comparison-header,
+    .comparison-feature-row {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+    }
+    
+    .tier-status-indicator {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1rem;
+    }
+    
+    .upgrade-prompt-header {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endmacro %}
+
+{% macro overlay_javascript() %}
+{#
+🚀 OVERLAY JAVASCRIPT MACRO
+
+Includes the JavaScript for the overlay system.
+#}
+<script>
+{{ overlay_renderer.get_overlay_javascript() }}
+</script>
+{% endmacro %} 

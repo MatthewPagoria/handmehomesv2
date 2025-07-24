@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}Careers - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+body { background: #ffffff; color: #111827; }
+.careers-page { padding: 2rem 0; min-height: 100vh; background: #ffffff; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 3rem; font-weight: 800; color: #111827; margin-bottom: 1rem; letter-spacing: -0.025em; position: relative; }
+.page-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #111827; border-radius: 2px; }
+.page-subtitle { font-size: 1.25rem; color: #374151; max-width: 600px; margin: 0 auto; line-height: 1.6; font-weight: 400; }
+.careers-section { background: #ffffff; border: 2px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); padding: 2.5rem; margin-bottom: 3rem; position: relative; }
+.careers-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #111827; }
+.careers-title { font-size: 2rem; font-weight: 700; color: #111827; margin-bottom: 1.5rem; }
+.careers-content { color: #374151; font-size: 1.15rem; line-height: 1.8; margin-bottom: 2rem; }
+.careers-form { background: #f9fafb; border: 1px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); padding: 2rem; }
+.form-group { margin-bottom: 1.5rem; }
+.form-section { margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid #e5e7eb; }
+.form-section:last-child { border-bottom: none; margin-bottom: 1rem; }
+.section-title { font-size: 1.25rem; font-weight: 600; color: #111827; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid #111827; }
+.form-label { display: block; color: #374151; font-weight: 500; margin-bottom: 0.5rem; }
+.form-control { width: 100%; padding: 0.875rem 1rem; border: 2px solid #111827; border-radius: 8px; background: #ffffff; color: #111827; font-size: 1rem; transition: all 0.3s; }
+.form-control:focus { outline: none; border-color: #111827; background: #ffffff; }
+.form-control::placeholder { color: #6b7280; }
+.form-row { display: flex; gap: 1.5rem; }
+.form-row .form-group { flex: 1; }
+.submit-btn { background: #111827; border: none; border-radius: 8px; padding: 1rem 2rem; color: #ffffff; font-size: 1.1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; width: 100%; margin-top: 1rem; }
+.submit-btn:hover { background: #000000; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); }
+.success-message { background: rgba(16,185,129,0.15); border: 1px solid #10b981; color: #10b981; border-radius: 8px; padding: 1rem 1.5rem; margin-bottom: 2rem; text-align: center; font-size: 1.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="careers-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Careers</h1>
+            <p class="page-subtitle">Join our mission to revolutionize real estate investing. We're always looking for talented, passionate people to join our team.</p>
+        </div>
+        <div class="careers-section">
+            <h2 class="careers-title">Express Your Interest</h2>
+            <div class="careers-content">
+                <p>We're not always hiring for every role, but we love to connect with talented professionals who are passionate about real estate, technology, and helping others succeed. If you're interested in joining HandMeHomes, please fill out the form below. We'll contact you if a position matching your skills becomes available.</p>
+            </div>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="success-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            <form class="careers-form" method="POST" action="{{ url_for('support_company.submit_career_application') }}" enctype="multipart/form-data">
+                <!-- Personal Information -->
+                <div class="form-section">
+                    <h3 class="section-title">Personal Information</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="first_name">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="last_name">Last Name *</label>
+                            <input type="text" class="form-control" id="last_name" name="last_name" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="email">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="phone">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="location">Location</label>
+                        <input type="text" class="form-control" id="location" name="location" placeholder="City, State">
+                    </div>
+                </div>
+
+                <!-- Professional Background -->
+                <div class="form-section">
+                    <h3 class="section-title">Professional Background</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="profession">Profession *</label>
+                            <input type="text" class="form-control" id="profession" name="profession" required placeholder="e.g., Software Engineer, Real Estate Agent">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="years_experience">Years of Experience *</label>
+                            <select class="form-control" id="years_experience" name="years_experience" required>
+                                <option value="">Select Experience</option>
+                                <option value="0-1">0-1 years</option>
+                                <option value="2-3">2-3 years</option>
+                                <option value="4-5">4-5 years</option>
+                                <option value="6-10">6-10 years</option>
+                                <option value="10+">10+ years</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="current_company">Current Company</label>
+                            <input type="text" class="form-control" id="current_company" name="current_company">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="current_position">Current Position</label>
+                            <input type="text" class="form-control" id="current_position" name="current_position">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Skills & Experience -->
+                <div class="form-section">
+                    <h3 class="section-title">Skills & Experience</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="primary_skills">Primary Skills *</label>
+                        <input type="text" class="form-control" id="primary_skills" name="primary_skills" required placeholder="e.g., Python, Real Estate Analysis, Customer Service">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="secondary_skills">Secondary Skills</label>
+                        <input type="text" class="form-control" id="secondary_skills" name="secondary_skills" placeholder="Additional skills or certifications">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="relevant_experience">Relevant Experience *</label>
+                        <textarea class="form-control" id="relevant_experience" name="relevant_experience" rows="3" required placeholder="Describe your most relevant experience for this role"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="real_estate_experience">Real Estate Experience (if any)</label>
+                        <textarea class="form-control" id="real_estate_experience" name="real_estate_experience" rows="2" placeholder="Any experience in real estate, investing, or related fields"></textarea>
+                    </div>
+                </div>
+
+                <!-- Career Goals & Motivation -->
+                <div class="form-section">
+                    <h3 class="section-title">Career Goals & Motivation</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="career_goals">Career Goals *</label>
+                        <textarea class="form-control" id="career_goals" name="career_goals" rows="2" required placeholder="What are your career objectives?"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="why_handmehomes">Why HandMeHomes? *</label>
+                        <textarea class="form-control" id="why_handmehomes" name="why_handmehomes" rows="2" required placeholder="Why are you interested in joining our team?"></textarea>
+                    </div>
+                </div>
+
+                <!-- Availability & Preferences -->
+                <div class="form-section">
+                    <h3 class="section-title">Availability & Preferences</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label" for="availability">Availability *</label>
+                            <select class="form-control" id="availability" name="availability" required>
+                                <option value="">Select Availability</option>
+                                <option value="Immediate">Immediate</option>
+                                <option value="2 weeks">2 weeks</option>
+                                <option value="1 month">1 month</option>
+                                <option value="2 months">2 months</option>
+                                <option value="3+ months">3+ months</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="remote_preference">Remote Preference</label>
+                            <select class="form-control" id="remote_preference" name="remote_preference">
+                                <option value="">Select Preference</option>
+                                <option value="Remote">Remote</option>
+                                <option value="Hybrid">Hybrid</option>
+                                <option value="On-site">On-site</option>
+                                <option value="Flexible">Flexible</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="salary_expectations">Salary Expectations</label>
+                        <input type="text" class="form-control" id="salary_expectations" name="salary_expectations" placeholder="e.g., $60,000 - $80,000">
+                    </div>
+                </div>
+
+                <!-- Resume Upload -->
+                <div class="form-section">
+                    <h3 class="section-title">Resume / CV</h3>
+                    <div class="form-group">
+                        <label class="form-label" for="resume">Upload Resume (PDF, DOC, DOCX)</label>
+                        <input type="file" class="form-control" id="resume" name="resume" accept=".pdf,.doc,.docx">
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Application</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

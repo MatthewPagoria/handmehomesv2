@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Our Mission - HandMeHomes{% endblock %}
+
+{% block head %}
+    {{ super() }}
+<style>
+:root {
+    --primary-black: #111827;
+    --secondary-black: #374151;
+    --accent-blue: #111827;
+    --accent-blue-dark: #000000;
+    --success-green: #10b981;
+    --text-white: #ffffff;
+    --text-gray-200: #e5e7eb;
+    --text-gray-300: #d1d5db;
+    --text-gray-400: #9ca3af;
+    --border-radius-xl: 16px;
+}
+body { background: #ffffff; color: #111827; }
+.mission-page { padding: 2rem 0; min-height: 100vh; background: #ffffff; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 2rem; }
+.page-header { text-align: center; margin-bottom: 3rem; }
+.page-title { font-size: 3rem; font-weight: 800; color: #111827; margin-bottom: 1rem; letter-spacing: -0.025em; position: relative; }
+.page-title::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 80px; height: 3px; background: #111827; border-radius: 2px; }
+.page-subtitle { font-size: 1.25rem; color: #374151; max-width: 600px; margin: 0 auto; line-height: 1.6; font-weight: 400; }
+.mission-section { background: #ffffff; border: 2px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); padding: 2.5rem; margin-bottom: 3rem; position: relative; }
+.mission-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #111827; }
+.mission-title { font-size: 2rem; font-weight: 700; color: #111827; margin-bottom: 1.5rem; }
+.mission-content { color: #374151; font-size: 1.15rem; line-height: 1.8; }
+.mission-content strong { color: #111827; }
+.vision-section { background: #f9fafb; border: 1px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); padding: 2rem; margin-bottom: 2rem; }
+.vision-title { font-size: 1.5rem; font-weight: 600; color: #111827; margin-bottom: 1rem; }
+.vision-content { color: #374151; font-size: 1.1rem; }
+.philosophy-section { background: #f9fafb; border: 1px solid #111827; border-radius: var(--border-radius-xl); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); padding: 2rem; }
+.philosophy-title { font-size: 1.5rem; font-weight: 600; color: #111827; margin-bottom: 1rem; }
+.philosophy-content { color: #374151; font-size: 1.1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mission-page">
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">Our Mission</h1>
+            <p class="page-subtitle">Empowering everyone to build wealth through intelligent real estate investing.</p>
+        </div>
+        <div class="mission-section">
+            <h2 class="mission-title">Mission Statement</h2>
+            <div class="mission-content">
+                <p><strong>HandMeHomes</strong> is dedicated to democratizing access to professional-grade real estate investment tools and education. Our mission is to empower individuals from all backgrounds to make confident, data-driven investment decisions and achieve financial freedom through real estate.</p>
+            </div>
+        </div>
+        <div class="vision-section">
+            <h3 class="vision-title">Our Vision</h3>
+            <div class="vision-content">
+                <p>We envision a world where anyone, regardless of experience or resources, can leverage technology and data to build generational wealth through real estate. We strive to be the most trusted, innovative, and user-friendly platform for real estate investors everywhere.</p>
+            </div>
+        </div>
+        <div class="philosophy-section">
+            <h3 class="philosophy-title">Our Philosophy</h3>
+            <div class="philosophy-content">
+                <ul>
+                    <li><strong>Education First:</strong> We believe knowledge is the foundation of successful investing.</li>
+                    <li><strong>Transparency:</strong> We are open about our data, calculations, and methodologies.</li>
+                    <li><strong>Innovation:</strong> We continuously improve our tools to stay ahead of the market.</li>
+                    <li><strong>Community:</strong> We foster a supportive environment for all investors.</li>
+                    <li><strong>Integrity:</strong> We always put our users' interests first.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,2199 @@
+{% extends "base.html" %}
+
+{% block title %}Subscription Dashboard - HandMeHomes{% endblock %}
+
+{% block head %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+<style>
+    /* Professional Corporate Design System */
+    :root {
+        --primary-blue: #3b82f6;
+        --primary-blue-light: #60a5fa;
+        --primary-blue-dark: #1d4ed8;
+        --secondary-gray: #6b7280;
+        --text-dark: #1f2937;
+        --text-medium: #4b5563;
+        --text-light: #6b7280;
+        --border-color: #e5e7eb;
+        --bg-white: #ffffff;
+        --bg-light: #f8fafc;
+        --bg-blue-light: #eff6ff;
+        --success-green: #10b981;
+        --warning-orange: #f59e0b;
+        --danger-red: #ef4444;
+        --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+        --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        --radius-sm: 0.375rem;
+        --radius-md: 0.5rem;
+        --radius-lg: 0.75rem;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: var(--bg-light);
+        color: var(--text-dark);
+        line-height: 1.6;
+    }
+
+    /* Main Container */
+    .dashboard-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    /* Professional Header */
+    .dashboard-header {
+        background: var(--bg-white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+        text-align: center;
+        border: 1px solid var(--border-color);
+    }
+
+    .dashboard-title {
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+    }
+
+    .dashboard-title i {
+        color: var(--primary-blue);
+    }
+
+    .dashboard-subtitle {
+        color: var(--text-medium);
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    /* Plan Badge */
+    .plan-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        background: var(--bg-blue-light);
+        border: 1px solid var(--primary-blue-light);
+        border-radius: var(--radius-lg);
+        color: var(--primary-blue-dark);
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .refresh-btn {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.75rem;
+        color: var(--text-medium);
+        cursor: pointer;
+        font-size: 0.875rem;
+        margin-left: 0.75rem;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+    .refresh-btn:hover {
+        background: var(--bg-light);
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+    }
+
+    .refresh-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .refresh-btn.spinning i {
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 0.2s ease;
+    }
+
+    .stat-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    .stat-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    .stat-icon {
+        width: 3rem;
+        height: 3rem;
+        background: var(--bg-blue-light);
+        border: 1px solid var(--primary-blue-light);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+    }
+
+    .stat-title {
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .stat-value {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: var(--primary-blue);
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-description {
+        color: var(--text-medium);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    /* Progress Bar */
+    .progress-container {
+        background: var(--bg-light);
+        border-radius: var(--radius-sm);
+        height: 0.5rem;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-blue-light));
+        border-radius: var(--radius-sm);
+        transition: width 0.3s ease;
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.875rem;
+        color: var(--text-medium);
+    }
+
+    /* Features Section */
+    .features-section {
+        margin-bottom: 2rem;
+    }
+
+    .features-card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 2rem;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .features-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .features-header h3 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .features-header i {
+        color: var(--primary-blue);
+        font-size: 1.25rem;
+    }
+
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 1rem;
+        background: var(--bg-light);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        transition: all 0.2s ease;
+    }
+
+    .feature-item:hover {
+        background: var(--bg-blue-light);
+        border-color: var(--primary-blue-light);
+    }
+
+    .feature-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        background: var(--success-green);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 1rem;
+        flex-shrink: 0;
+    }
+
+    .feature-text {
+        font-weight: 500;
+        color: var(--text-dark);
+        font-size: 0.875rem;
+    }
+
+    /* Action Buttons */
+    .actions-section {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .action-btn {
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--radius-md);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        border: none;
+        min-width: 160px;
+        justify-content: center;
+    }
+
+    .btn-primary {
+        background: var(--primary-blue);
+        color: white;
+        border: 1px solid var(--primary-blue);
+    }
+
+    .btn-primary:hover {
+        background: var(--primary-blue-dark);
+        border-color: var(--primary-blue-dark);
+        color: white;
+    }
+
+    .btn-secondary {
+        background: var(--bg-white);
+        color: var(--text-dark);
+        border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+        background: var(--bg-light);
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .dashboard-container {
+            padding: 1rem;
+        }
+
+        .dashboard-header {
+            padding: 1.5rem;
+        }
+
+        .dashboard-title {
+            font-size: 1.5rem;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .features-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .actions-section {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .action-btn {
+            width: 100%;
+        }
+    }
+
+    /* Utility Classes */
+    .text-success {
+        color: var(--success-green);
+    }
+
+    .text-warning {
+        color: var(--warning-orange);
+    }
+
+    .text-danger {
+        color: var(--danger-red);
+    }
+
+    .bg-success {
+        background-color: var(--success-green);
+    }
+
+    .bg-warning {
+        background-color: var(--warning-orange);
+    }
+
+    .bg-danger {
+        background-color: var(--danger-red);
+    }
+
+    /* Professional Plan Card Redesign */
+    .plan-card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        padding: 0;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow 0.2s ease;
+        overflow: hidden;
+    }
+
+    .plan-card:hover {
+        box-shadow: var(--shadow-md);
+    }
+
+    /* Card Header */
+    .plan-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem 1.5rem 1rem 1.5rem;
+        border-bottom: 1px solid var(--bg-light);
+    }
+
+    .plan-title-section {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+
+    .plan-icon-wrapper {
+        width: 3.5rem;
+        height: 3.5rem;
+        background: var(--bg-blue-light);
+        border: 2px solid var(--primary-blue-light);
+        border-radius: var(--radius-lg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-blue);
+        font-size: 1.5rem;
+    }
+
+    .plan-title-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .plan-name {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--text-dark);
+        margin: 0;
+    }
+
+    .plan-status {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-medium);
+    }
+
+    .status-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--secondary-gray);
+    }
+
+    .status-dot.active {
+        background: var(--success-green);
+        animation: pulse-dot 2s infinite;
+    }
+
+    @keyframes pulse-dot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .plan-info-btn {
+        background: var(--bg-light);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 0.75rem;
+        color: var(--text-medium);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .plan-info-btn:hover {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+    }
+
+    .plan-info-btn i {
+        transition: transform 0.2s ease;
+    }
+
+    .plan-info-btn.active i {
+        transform: rotate(180deg);
+    }
+
+    /* Pricing Section */
+    .plan-pricing-section {
+        padding: 0 1.5rem 1.5rem 1.5rem;
+    }
+
+    .price-display {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+    }
+
+    .price-amount {
+        font-size: 3rem;
+        font-weight: 800;
+        color: var(--primary-blue);
+        line-height: 1;
+    }
+
+    .price-period {
+        font-size: 1.125rem;
+        font-weight: 500;
+        color: var(--text-medium);
+    }
+
+    .billing-next {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        background: var(--bg-light);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        color: var(--text-medium);
+    }
+
+    .billing-next i {
+        color: var(--primary-blue);
+    }
+
+    .upgrade-call-to-action {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+        background: linear-gradient(90deg, var(--warning-orange), #ff9f00);
+        border-radius: var(--radius-md);
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 600;
+    }
+
+    .upgrade-call-to-action:hover {
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+    }
+
+    /* Details Section */
+    .plan-details-section {
+        border-top: 1px solid var(--border-color);
+        animation: slideDown 0.3s ease-out;
+        background: var(--bg-light);
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .details-divider {
+        height: 1px;
+        background: var(--border-color);
+        margin: 0;
+    }
+
+    /* Current Benefits */
+    .current-benefits {
+        padding: 1.5rem;
+    }
+
+    .benefits-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+    }
+
+    .benefits-title i {
+        color: var(--success-green);
+    }
+
+    .benefits-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+
+    @media (min-width: 600px) {
+        .benefits-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        font-size: 0.875rem;
+        color: var(--text-dark);
+    }
+
+    .benefit-item.primary {
+        border-color: var(--primary-blue);
+        background: var(--bg-blue-light);
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem;
+    }
+
+    .benefit-number {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary-blue);
+        line-height: 1;
+    }
+
+    .benefit-label {
+        font-size: 0.875rem;
+        color: var(--text-medium);
+        font-weight: 500;
+    }
+
+    .benefit-item i {
+        color: var(--success-green);
+        font-size: 1rem;
+        width: 1.25rem;
+        flex-shrink: 0;
+    }
+
+    /* Upgrade Section */
+    .upgrade-section {
+        padding: 1.5rem;
+        background: var(--bg-white);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .upgrade-title {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.125rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin-bottom: 1rem;
+    }
+
+    .upgrade-title i {
+        color: var(--warning-orange);
+    }
+
+    .upgrade-benefits {
+        margin-bottom: 1.5rem;
+    }
+
+    .upgrade-highlight {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background: var(--bg-blue-light);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--primary-blue-light);
+    }
+
+    .upgrade-number {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: var(--primary-blue);
+        line-height: 1;
+    }
+
+    .upgrade-text {
+        font-size: 1rem;
+        color: var(--text-dark);
+        font-weight: 600;
+    }
+
+    .upgrade-text small {
+        color: var(--text-medium);
+        font-weight: 500;
+    }
+
+    .upgrade-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .upgrade-feature {
+        font-size: 0.875rem;
+        color: var(--text-medium);
+        font-weight: 500;
+    }
+
+    .upgrade-action-btn {
+        background: linear-gradient(90deg, var(--primary-blue), var(--primary-blue-light));
+        color: white;
+        border: none;
+        border-radius: var(--radius-md);
+        padding: 1rem 1.5rem;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        width: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .upgrade-action-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .btn-arrow {
+        font-size: 1.25rem;
+        transition: transform 0.2s ease;
+    }
+
+    .upgrade-action-btn:hover .btn-arrow {
+        transform: translateX(5px);
+    }
+
+    /* Simple Action Buttons */
+    .plan-actions-simple {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1rem 1.5rem;
+        background: var(--bg-light);
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn-simple {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-align: left;
+        height: 2.5rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .action-btn-simple i {
+        font-size: 0.9rem;
+        width: 1rem;
+        text-align: center;
+        flex-shrink: 0;
+    }
+
+    .action-btn-simple span {
+        flex: 1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Professional Interactive Features Section */
+    .interactive-features-section {
+        margin-top: 2rem;
+    }
+
+    .interactive-features-card {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-md);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+
+    .interactive-features-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        padding: 1.5rem 2rem;
+        background: var(--bg-light);
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .interactive-features-header i {
+        font-size: 1.25rem;
+        color: var(--text-medium);
+        margin-top: 0.125rem;
+    }
+
+    .interactive-features-header h3 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        line-height: 1.3;
+    }
+
+    .interactive-features-subtitle {
+        color: var(--text-medium);
+        font-size: 0.875rem;
+        margin-top: 0.25rem;
+        line-height: 1.4;
+    }
+
+    .features-interactive-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0;
+        padding: 0;
+    }
+
+    .feature-interactive-item {
+        border-bottom: 1px solid var(--border-color);
+        transition: background-color 0.2s ease;
+        cursor: pointer;
+        background: var(--bg-white);
+    }
+
+    .feature-interactive-item:last-child {
+        border-bottom: none;
+    }
+
+    .feature-interactive-item:hover {
+        background: #fafbfc;
+    }
+
+    .feature-main-content {
+        display: flex;
+        align-items: center;
+        padding: 1.25rem 2rem;
+        gap: 1rem;
+    }
+
+    .feature-status-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        background: var(--bg-light);
+        color: var(--text-medium);
+        border: 1px solid var(--border-color);
+    }
+
+    .feature-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .feature-name {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--text-dark);
+        margin: 0 0 0.25rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .feature-badge {
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 0.6875rem;
+        font-weight: 500;
+        padding: 0.125rem 0.375rem;
+        border-radius: 3px;
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        border: 1px solid #e2e8f0;
+    }
+
+    .feature-brief {
+        color: var(--text-medium);
+        font-size: 0.875rem;
+        line-height: 1.4;
+        margin: 0;
+    }
+
+    .feature-expand-icon {
+        color: var(--text-light);
+        font-size: 0.875rem;
+        transition: transform 0.2s ease;
+        margin-left: 0.5rem;
+    }
+
+    .feature-interactive-item.expanded .feature-expand-icon {
+        transform: rotate(180deg);
+    }
+
+    .feature-details {
+        display: none;
+        background: #fafbfc;
+        border-top: 1px solid var(--border-color);
+        padding: 1.5rem 2rem;
+    }
+
+    .feature-details.show {
+        display: block;
+    }
+
+    .feature-benefit-points {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.25rem 0;
+    }
+
+    .feature-benefit-points li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.875rem;
+        color: var(--text-dark);
+        line-height: 1.5;
+    }
+
+    .feature-benefit-points li i {
+        color: #059669;
+        font-size: 0.75rem;
+        margin-top: 0.125rem;
+        flex-shrink: 0;
+    }
+
+    .feature-use-case {
+        background: var(--bg-white);
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-sm);
+        padding: 1rem;
+        margin-top: 1rem;
+    }
+
+    .feature-use-case-title {
+        font-weight: 600;
+        color: var(--text-dark);
+        font-size: 0.8125rem;
+        margin: 0 0 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+    }
+
+    .feature-use-case-title i {
+        color: #6b7280;
+        font-size: 0.75rem;
+    }
+
+    .feature-use-case-desc {
+        color: var(--text-medium);
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+        .feature-main-content {
+            padding: 1rem 1.5rem;
+        }
+
+        .interactive-features-header {
+            padding: 1.25rem 1.5rem;
+        }
+
+        .feature-details {
+            padding: 1.25rem 1.5rem;
+        }
+    }
+
+    .action-btn-simple.primary {
+        border-color: var(--primary-blue);
+        color: var(--primary-blue);
+    }
+
+    .action-btn-simple.primary:hover {
+        background: var(--primary-blue);
+        color: white;
+    }
+
+    .action-btn-simple.secondary {
+        border-color: var(--secondary-gray);
+        color: var(--text-dark);
+    }
+
+    .action-btn-simple.secondary:hover {
+        background: var(--bg-blue-light);
+        border-color: var(--primary-blue-light);
+        color: var(--primary-blue);
+    }
+
+    .action-btn-simple.danger {
+        border-color: var(--danger-red);
+        color: var(--danger-red);
+    }
+
+    .action-btn-simple.danger:hover {
+        background: var(--danger-red);
+        color: white;
+    }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 768px) {
+        .plan-header {
+            padding: 1rem;
+        }
+        
+        .plan-pricing-section {
+            padding: 0 1rem 1rem 1rem;
+        }
+        
+        .price-amount {
+            font-size: 2.5rem;
+        }
+        
+        .current-benefits,
+        .upgrade-section {
+            padding: 1rem;
+        }
+        
+        .plan-actions-simple {
+            padding: 0.75rem 1rem;
+        }
+        
+        .action-btn-simple {
+            font-size: 0.75rem;
+            padding: 0.4rem 0.6rem;
+            height: 2.25rem;
+        }
+        
+        .benefits-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Professional Header -->
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">
+            <i class="fas fa-crown"></i>
+                        Subscription Dashboard
+        </h1>
+        <p class="dashboard-subtitle">Manage your HandMeHomes subscription and track your usage</p>
+        
+        <div class="plan-badge">
+            <i class="fas fa-{% if user_tier == 'free' %}gift{% elif user_tier == 'starter' %}rocket{% elif user_tier == 'pro' %}star{% else %}crown{% endif %}"></i>
+            {{ user_tier|title }} Plan
+            <button onclick="refreshTierInfo()" class="refresh-btn" title="Refresh tier information">
+                <i class="fas fa-sync-alt"></i>
+                Refresh
+            </button>
+                </div>
+                </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+        <!-- Usage Statistics -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-search"></i>
+                            </div>
+                <div class="stat-title">Search Usage</div>
+                        </div>
+            
+            <div class="stat-value">{{ usage_stats.property_searches|default(0) }}</div>
+            <div class="stat-description">searches used this month</div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" style="width: {{ search_percentage|round|int }}%"></div>
+            </div>
+            
+            <div class="progress-text">
+                <span>{{ usage_stats.property_searches|default(0) }} of {{ tier_limits.searches_per_month|default(3) }} used</span>
+                <span class="{% if search_percentage >= 80 %}text-warning{% elif search_percentage >= 100 %}text-danger{% else %}text-success{% endif %}">
+                                        {{ search_percentage|round|int }}%
+                </span>
+                    </div>
+                            </div>
+                                
+        <!-- Professional Plan Management Card -->
+        <div class="stat-card plan-card">
+            <!-- Card Header -->
+            <div class="plan-header">
+                <div class="plan-title-section">
+                    <div class="plan-icon-wrapper">
+                        <i class="fas fa-{% if user_tier == 'free' %}gift{% elif user_tier == 'starter' %}rocket{% elif user_tier == 'pro' %}star{% else %}crown{% endif %}"></i>
+                            </div>
+                    <div class="plan-title-info">
+                        <h3 class="plan-name">{{ user_tier|title }} Plan</h3>
+                        {% if user_tier != 'free' %}
+                        <div class="plan-status">
+                            <span class="status-dot active"></span>
+                            Active subscription
+                        </div>
+                        {% endif %}
+                    </div>
+                            </div>
+                <button class="plan-info-btn" onclick="togglePlanDetails()" title="View plan details">
+                    <i class="fas fa-chevron-down" id="planToggleIcon"></i>
+                </button>
+                        </div>
+                        
+            <!-- Pricing Section -->
+            <div class="plan-pricing-section">
+                <div class="price-display">
+                    <span class="price-amount">
+                        {% if user_tier == 'free' %}
+                            $0
+                        {% elif user_tier == 'starter' %}
+                            $20
+                        {% elif user_tier == 'pro' %}
+                            $50
+                        {% elif user_tier == 'enterprise' %}
+                            $100
+                        {% else %}
+                            ${{ tier_config.price_monthly|default(0) }}
+                        {% endif %}
+                    </span>
+                    <span class="price-period">/month</span>
+                        </div>
+                
+                {% if user_tier != 'free' %}
+                <div class="billing-next">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Next billing: <strong id="nextBillingDate">Loading...</strong></span>
+                </div>
+                        {% else %}
+                <div class="upgrade-call-to-action" onclick="handleUpgrade('starter')">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>Upgrade for premium features</span>
+                    <i class="fas fa-external-link-alt"></i>
+                </div>
+                        {% endif %}
+                </div>
+
+            <!-- Collapsible Details Section -->
+            <div class="plan-details-section" id="planDetails" style="display: none;">
+                <div class="details-divider"></div>
+                
+                <!-- Current Plan Features -->
+                <div class="current-benefits">
+                    <h4 class="benefits-title">
+                        <i class="fas fa-check-circle"></i>
+                        Your Plan Includes
+                    </h4>
+                    <div class="benefits-grid">
+                        <div class="benefit-item primary">
+                            <div class="benefit-number">
+                                {% if user_tier == 'free' %}
+                                    3
+                                {% elif user_tier == 'starter' %}
+                                    20
+                                {% elif user_tier == 'pro' %}
+                                    75
+                                {% elif user_tier == 'enterprise' %}
+                                    200
+                                {% else %}
+                                    {{ tier_limits.searches_per_month|default(3) }}
+                                {% endif %}
+                            </div>
+                            <div class="benefit-label">Property searches per month</div>
+                        </div>
+                        {% if user_tier != 'free' %}
+                        <div class="benefit-item">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Advanced analytics</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-shield-check"></i>
+                            <span>Priority support</span>
+                        </div>
+                        {% endif %}
+                        {% if user_tier == 'pro' or user_tier == 'enterprise' %}
+                        <div class="benefit-item">
+                            <i class="fas fa-brain"></i>
+                            <span>AI insights</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-chart-area"></i>
+                            <span>30-year projections</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-file-pdf"></i>
+                            <span>PDF exports</span>
+                        </div>
+                        {% endif %}
+                        {% if user_tier == 'free' %}
+                        <div class="benefit-item">
+                            <i class="fas fa-home"></i>
+                            <span>Basic property analysis</span>
+                        </div>
+                        <div class="benefit-item">
+                            <i class="fas fa-calculator"></i>
+                            <span>Simple cash flow estimates</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Upgrade Section (for upgradeable plans) -->
+                                    {% if can_upgrade %}
+                <div class="upgrade-section">
+                    <h4 class="upgrade-title">
+                        <i class="fas fa-star"></i>
+                                            Upgrade to {{ next_tier|title }}
+                    </h4>
+                    <div class="upgrade-benefits">
+                        {% if next_tier == 'starter' %}
+                        <div class="upgrade-highlight">
+                            <span class="upgrade-number">20</span>
+                            <span class="upgrade-text">searches/month <small>(+17 more)</small></span>
+                        </div>
+                        <div class="upgrade-features">
+                            <span class="upgrade-feature">💰 Cash flow analysis</span>
+                            <span class="upgrade-feature">📊 Investment metrics</span>
+                            <span class="upgrade-feature">🔍 Advanced search filters</span>
+                        </div>
+                        {% elif next_tier == 'pro' %}
+                        <div class="upgrade-highlight">
+                            <span class="upgrade-number">75</span>
+                            <span class="upgrade-text">searches/month <small>(+55 more)</small></span>
+                        </div>
+                        <div class="upgrade-features">
+                            <span class="upgrade-feature">🤖 AI-powered insights</span>
+                            <span class="upgrade-feature">📈 30-year projections</span>
+                            <span class="upgrade-feature">📄 PDF report exports</span>
+                        </div>
+                        {% elif next_tier == 'enterprise' %}
+                        <div class="upgrade-highlight">
+                            <span class="upgrade-number">200</span>
+                            <span class="upgrade-text">searches/month <small>(+125 more)</small></span>
+                        </div>
+                        <div class="upgrade-features">
+                            <span class="upgrade-feature">👥 Team collaboration</span>
+                            <span class="upgrade-feature">🔗 API access</span>
+                            <span class="upgrade-feature">🏢 White-label options</span>
+                    </div>
+                        {% endif %}
+                    </div>
+                    <button class="upgrade-action-btn" onclick="handleUpgrade('{{ next_tier }}')">
+                        <i class="fas fa-rocket"></i>
+                        Upgrade to {{ next_tier|title }}
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </div>
+                {% endif %}
+
+                <!-- Action Buttons -->
+                <div class="plan-actions-simple">
+                    {% if user_tier != 'free' %}
+                    <button class="action-btn-simple primary" onclick="showBillingModal()">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Manage Billing</span>
+                    </button>
+                    {% endif %}
+                    <button class="action-btn-simple secondary" onclick="window.open('{{ url_for('pricing_page') }}', '_blank')">
+                        <i class="fas fa-comparison"></i>
+                        <span>Compare Plans</span>
+                    </button>
+                    {% if user_tier != 'free' %}
+                    <button class="action-btn-simple danger" onclick="confirmDowngrade()">
+                        <i class="fas fa-level-down-alt"></i>
+                        <span>Downgrade Plan</span>
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+                    </div>
+                    
+        <!-- Days Until Reset -->
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-alt"></i>
+                            </div>
+                <div class="stat-title">Usage Reset</div>
+                                </div>
+            
+            <div class="stat-value">{{ days_until_reset }}</div>
+            <div class="stat-description">days until monthly reset</div>
+                            </div>
+    </div>
+
+    <!-- Interactive Features Section -->
+    <div class="interactive-features-section">
+        <div class="interactive-features-card">
+            <div class="interactive-features-header">
+                <i class="fas fa-tools"></i>
+                <div>
+                    <h3>Your {{ user_tier|title }} Plan Tools</h3>
+                    <p class="interactive-features-subtitle">Click any feature to learn how it helps you analyze properties more effectively</p>
+                        </div>
+                    </div>
+                    
+            <div class="features-interactive-grid">
+                <!-- Basic Property Analysis (All Plans) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Basic Property Analysis
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Essential property metrics and information</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Complete property information (beds, baths, sqft, year built)</li>
+                            <li><i class="fas fa-check-circle"></i>Current market value and listing price</li>
+                            <li><i class="fas fa-check-circle"></i>Property photos and neighborhood data</li>
+                            <li><i class="fas fa-check-circle"></i>Basic rent estimate to get started</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Getting a quick overview of any property and understanding its basic investment potential</p>
+                        </div>
+                    </div>
+                </div>
+
+                                <!-- Advanced Search Quota -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Monthly Property Searches
+                                <span class="feature-badge">
+                                    {% if user_tier == 'free' %}3{% elif user_tier == 'starter' %}20{% elif user_tier == 'pro' %}75{% else %}200{% endif %}
+                                </span>
+                            </h4>
+                            <p class="feature-brief">Analyze multiple properties each month</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Each search gives you complete property analysis</li>
+                            <li><i class="fas fa-check-circle"></i>Usage resets automatically every 30 days</li>
+                            <li><i class="fas fa-check-circle"></i>No daily limits - use your searches whenever you want</li>
+                            <li><i class="fas fa-check-circle"></i>Track your usage in real-time on this dashboard</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">
+                                {% if user_tier == 'free' %}
+                                Testing the platform with a few key properties you're considering
+                                {% elif user_tier == 'starter' %}
+                                Serious investors analyzing multiple deals throughout the month
+                                {% elif user_tier == 'pro' %}
+                                Professional investors and agents who analyze properties regularly
+                                {% else %}
+                                High-volume users, teams, and real estate professionals
+                                {% endif %}
+                            </p>
+                            </div>
+                        </div>
+                    </div>
+
+                {% if user_tier != 'free' %}
+                <!-- ZIP Code Market Analysis (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-map-marked-alt"></i>
+                </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                ZIP Code Market Analysis
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Comprehensive market analysis for entire ZIP codes</p>
+            </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Analyze 50+ properties in a ZIP code simultaneously</li>
+                            <li><i class="fas fa-check-circle"></i>Market trends, average prices, and rent ranges</li>
+                            <li><i class="fas fa-check-circle"></i>Investment hotspot identification</li>
+                            <li><i class="fas fa-check-circle"></i>Comparative market analysis across neighborhoods</li>
+                            <li><i class="fas fa-check-circle"></i>Population demographics and economic indicators</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Incredibly valuable for...
+                            </h5>
+                            <p class="feature-use-case-desc">Finding the BEST investment neighborhoods before others do. Instead of analyzing one property at a time, see entire markets instantly. Discover undervalued areas, emerging markets, and avoid overpriced neighborhoods. This single feature can save you months of research and help you find markets with 20-30% better returns.</p>
+        </div>
+    </div>
+</div>
+
+                <!-- Rental Comparables Analysis (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-house-user"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Rental Comparables Analysis
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Accurate rent estimates with comparable properties</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Find similar rental properties in the area</li>
+                            <li><i class="fas fa-check-circle"></i>Compare rent per square foot across comps</li>
+                            <li><i class="fas fa-check-circle"></i>Distance-based comparable analysis</li>
+                            <li><i class="fas fa-check-circle"></i>Market rent ranges and averages</li>
+                            <li><i class="fas fa-check-circle"></i>Rent growth trends in the neighborhood</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Setting competitive rental rates, justifying rent increases to tenants, and accurately projecting rental income for investment calculations</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user_tier != 'free' %}
+                <!-- Cash Flow Analysis (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-chart-line"></i>
+                </div>
+                        <div class="feature-info">
+                                                         <h4 class="feature-name">
+                                 Cash Flow Analysis
+                                 <span class="feature-badge">Included</span>
+                             </h4>
+                            <p class="feature-brief">Detailed monthly cash flow projections</p>
+            </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Monthly gross income vs. total expenses breakdown</li>
+                            <li><i class="fas fa-check-circle"></i>Detailed expense categories (taxes, insurance, maintenance, etc.)</li>
+                            <li><i class="fas fa-check-circle"></i>Net cash flow calculations</li>
+                            <li><i class="fas fa-check-circle"></i>Interactive scenarios with custom rent and expense inputs</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Understanding the monthly profitability and determining if a property will generate positive cash flow</p>
+        </div>
+    </div>
+</div>
+
+                <!-- Investment Metrics (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div class="feature-info">
+                                                         <h4 class="feature-name">
+                                 Investment Metrics
+                                 <span class="feature-badge">Included</span>
+                             </h4>
+                            <p class="feature-brief">Key performance indicators for investment decisions</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>DSCR (Debt Service Coverage Ratio) for loan qualification</li>
+                            <li><i class="fas fa-check-circle"></i>Cap Rate calculations for investment comparison</li>
+                            <li><i class="fas fa-check-circle"></i>ROI projections for different scenarios</li>
+                            <li><i class="fas fa-check-circle"></i>Break-even analysis and sensitivity testing</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Qualifying for investment loans and comparing multiple properties using standard real estate metrics</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user_tier != 'free' %}
+                <!-- Property Value Estimates (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Property Value Estimates
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Accurate property valuations and market pricing</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Current market value estimates</li>
+                            <li><i class="fas fa-check-circle"></i>Price per square foot analysis</li>
+                            <li><i class="fas fa-check-circle"></i>Value compared to neighborhood averages</li>
+                            <li><i class="fas fa-check-circle"></i>Historical price trends and appreciation</li>
+                            <li><i class="fas fa-check-circle"></i>Deal quality assessment (good deal vs overpriced)</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Making competitive offers, ensuring you don't overpay, and identifying properties priced below market value for instant equity</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expense Estimation (Starter+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-receipt"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Expense Estimation
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Detailed operating expense calculations</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Property taxes based on actual tax records</li>
+                            <li><i class="fas fa-check-circle"></i>Insurance estimates for your area</li>
+                            <li><i class="fas fa-check-circle"></i>Maintenance and repair reserves</li>
+                            <li><i class="fas fa-check-circle"></i>Property management fees</li>
+                            <li><i class="fas fa-check-circle"></i>Vacancy allowance calculations</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Budgeting accurately for investment properties and avoiding surprises that kill cash flow</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user_tier == 'pro' or user_tier == 'enterprise' %}
+                <!-- Sensitivity Analysis (Pro+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-sliders-h"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Sensitivity Analysis
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">What-if scenario modeling and risk analysis</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Test different rent amounts and see impact</li>
+                            <li><i class="fas fa-check-circle"></i>Model various purchase prices and financing</li>
+                            <li><i class="fas fa-check-circle"></i>Stress test with higher expenses</li>
+                            <li><i class="fas fa-check-circle"></i>Vacancy rate impact analysis</li>
+                            <li><i class="fas fa-check-circle"></i>Best case, worst case, and realistic scenarios</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Understanding your downside risk and planning for different market conditions before you invest</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Market Insights (Pro+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                AI Market Insights
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">AI-powered market analysis and recommendations</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Market trend analysis for the property's area</li>
+                            <li><i class="fas fa-check-circle"></i>Investment risk assessment and recommendations</li>
+                            <li><i class="fas fa-check-circle"></i>Comparable property analysis with AI scoring</li>
+                            <li><i class="fas fa-check-circle"></i>Personalized investment strategy suggestions</li>
+                            <li><i class="fas fa-check-circle"></i>Market timing recommendations (buy now vs wait)</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Getting data-driven insights that help you make smarter investment decisions faster and avoid costly mistakes</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 30-Year Projections (Pro+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-chart-area"></i>
+                        </div>
+                        <div class="feature-info">
+                                                         <h4 class="feature-name">
+                                 30-Year Projections
+                                 <span class="feature-badge">Included</span>
+                             </h4>
+                            <p class="feature-brief">Long-term wealth building analysis</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Property value appreciation over 30 years</li>
+                            <li><i class="fas fa-check-circle"></i>Equity buildup through mortgage paydown</li>
+                            <li><i class="fas fa-check-circle"></i>Rent growth projections and inflation adjustments</li>
+                            <li><i class="fas fa-check-circle"></i>Total return on investment calculations</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Building long-term wealth strategies and retirement planning through real estate</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PDF Export (Pro+) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="feature-info">
+                                                         <h4 class="feature-name">
+                                 Professional Reports
+                                 <span class="feature-badge">Included</span>
+                             </h4>
+                            <p class="feature-brief">Exportable analysis reports</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Beautiful PDF reports with all analysis data</li>
+                            <li><i class="fas fa-check-circle"></i>Charts and graphs included in exports</li>
+                            <li><i class="fas fa-check-circle"></i>Professional formatting for presentations</li>
+                            <li><i class="fas fa-check-circle"></i>Share with partners, lenders, or team members</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Presenting deals to partners, lenders, or keeping detailed records of your analysis</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if user_tier == 'enterprise' %}
+                <!-- Team Collaboration (Enterprise) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                Team Collaboration
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Share analyses and collaborate with team members</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Share property analyses with team members</li>
+                            <li><i class="fas fa-check-circle"></i>Collaborative deal pipeline management</li>
+                            <li><i class="fas fa-check-circle"></i>Team comments and notes on properties</li>
+                            <li><i class="fas fa-check-circle"></i>User role management and permissions</li>
+                            <li><i class="fas fa-check-circle"></i>Team activity tracking and audit logs</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Real estate teams, investment groups, and companies that need to coordinate deal analysis across multiple team members</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Access (Enterprise) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-code"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                API Access
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Integrate property analysis into your systems</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>RESTful API for property analysis</li>
+                            <li><i class="fas fa-check-circle"></i>Bulk property analysis endpoints</li>
+                            <li><i class="fas fa-check-circle"></i>Webhook notifications for completed analyses</li>
+                            <li><i class="fas fa-check-circle"></i>Custom integrations with your CRM or tools</li>
+                            <li><i class="fas fa-check-circle"></i>Developer documentation and SDKs</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Companies that want to integrate property analysis into their existing workflows, CRMs, or build custom applications</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- White-Label Options (Enterprise) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <div class="feature-info">
+                            <h4 class="feature-name">
+                                White-Label Options
+                                <span class="feature-badge">Included</span>
+                            </h4>
+                            <p class="feature-brief">Brand the platform with your company identity</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Custom logo and branding on all reports</li>
+                            <li><i class="fas fa-check-circle"></i>Custom color schemes and themes</li>
+                            <li><i class="fas fa-check-circle"></i>Branded email notifications</li>
+                            <li><i class="fas fa-check-circle"></i>Custom domain options</li>
+                            <li><i class="fas fa-check-circle"></i>Remove HandMeHomes branding from client-facing materials</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Real estate brokerages, investment firms, and consultants who want to provide branded analysis tools to their clients</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Security & Support (All Plans) -->
+                <div class="feature-interactive-item" onclick="toggleFeatureDetails(this)">
+                    <div class="feature-main-content">
+                        <div class="feature-status-icon unlocked">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <div class="feature-info">
+                                                         <h4 class="feature-name">
+                                 Security & Support
+                                 <span class="feature-badge">Included</span>
+                             </h4>
+                            <p class="feature-brief">Your data is protected and help is available</p>
+                        </div>
+                        <i class="fas fa-chevron-down feature-expand-icon"></i>
+                    </div>
+                    <div class="feature-details">
+                        <ul class="feature-benefit-points">
+                            <li><i class="fas fa-check-circle"></i>Bank-grade data encryption and security</li>
+                            <li><i class="fas fa-check-circle"></i>Automatic data backups and recovery</li>
+                            <li><i class="fas fa-check-circle"></i>
+                                {% if user_tier == 'free' %}Email support{% else %}Priority support with faster response times{% endif %}
+                            </li>
+                            <li><i class="fas fa-check-circle"></i>Regular platform updates and improvements</li>
+                        </ul>
+                        <div class="feature-use-case">
+                            <h5 class="feature-use-case-title">
+                                <i class="fas fa-lightbulb"></i>
+                                Perfect for...
+                            </h5>
+                            <p class="feature-use-case-desc">Peace of mind knowing your investment data is secure and help is available when you need it</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions-section" style="margin-top: 2.5rem;">
+        <a href="{{ url_for('pricing_page') }}" class="action-btn btn-primary">
+            <i class="fas fa-star"></i>
+            {% if can_upgrade %}
+                Upgrade to {{ next_tier|title }}
+            {% else %}
+                View All Plans
+            {% endif %}
+        </a>
+        
+        <a href="{{ url_for('index') }}" class="action-btn btn-secondary">
+            <i class="fas fa-search"></i>
+            Analyze Property
+        </a>
+        
+        {% if subscription_active and user_tier != 'free' %}
+        <button class="action-btn btn-secondary" onclick="showBillingModal()">
+            <i class="fas fa-credit-card"></i>
+            Billing Settings
+        </button>
+        {% endif %}
+        
+        <a href="{{ url_for('user.saved_properties') }}" class="action-btn btn-secondary">
+            <i class="fas fa-bookmark"></i>
+            Saved Properties
+        </a>
+    </div>
+</div>
+
+<script>
+// Refresh tier information function
+async function refreshTierInfo() {
+    const refreshBtn = document.querySelector('.refresh-btn');
+    const refreshIcon = refreshBtn.querySelector('i');
+    
+    try {
+        // Show loading state
+        refreshBtn.classList.add('spinning');
+        refreshBtn.disabled = true;
+        refreshBtn.style.opacity = '0.7';
+        
+        // Call the refresh API
+        const response = await fetch('/api/tier/user/refresh-tier', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Show success message
+            showToast('Tier information refreshed successfully!', 'success');
+            
+            // Reload the page to show updated information
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            showToast('Failed to refresh tier information: ' + data.error, 'error');
+        }
+        
+    } catch (error) {
+        console.error('Error refreshing tier info:', error);
+        showToast('Error refreshing tier information', 'error');
+    } finally {
+        // Remove loading state
+        refreshBtn.classList.remove('spinning');
+        refreshBtn.disabled = false;
+        refreshBtn.style.opacity = '1';
+    }
+}
+
+// Interactive Plan Management Functions
+function togglePlanDetails() {
+    const planDetails = document.getElementById('planDetails');
+    const toggleIcon = document.getElementById('planToggleIcon');
+    const toggleBtn = document.querySelector('.plan-info-btn');
+    const isVisible = planDetails.style.display !== 'none';
+    
+    if (isVisible) {
+        planDetails.style.display = 'none';
+        toggleBtn.classList.remove('active');
+        toggleIcon.style.transform = 'rotate(0deg)';
+    } else {
+        planDetails.style.display = 'block';
+        toggleBtn.classList.add('active');
+        toggleIcon.style.transform = 'rotate(180deg)';
+    }
+}
+
+function handleUpgrade(targetTier) {
+    // Direct redirect to pricing page without confirmation
+    showToast('Redirecting to upgrade...', 'info');
+    setTimeout(() => {
+        window.location.href = `/pricing?highlight=${targetTier}`;
+    }, 500);
+}
+
+function confirmDowngrade() {
+    const confirmation = confirm('Are you sure you want to cancel your subscription? You will lose access to premium features at the end of your current billing cycle.');
+    
+    if (confirmation) {
+        const secondConfirmation = confirm('This action will cancel your subscription at the end of your billing period. You will keep access until then. Continue with cancellation?');
+        
+        if (secondConfirmation) {
+            showToast('Cancelling subscription...', 'info');
+            
+            // Call the actual cancellation API
+            fetch('/api/subscription/cancel', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+                         .then(data => {
+                 if (data.success) {
+                     // Show different messages based on subscription type
+                     if (data.subscription_type === 'stripe') {
+                         showToast('Subscription cancelled successfully! You will retain access until your current billing period ends.', 'success');
+                     } else {
+                         showToast('Successfully downgraded to free plan! You now have 3 searches per month.', 'success');
+                     }
+                     
+                     // Refresh the page to show updated information
+            setTimeout(() => {
+                         window.location.reload();
+            }, 2000);
+                 } else {
+                     showToast('Failed to cancel subscription: ' + (data.error || 'Unknown error'), 'error');
+                 }
+             })
+            .catch(error => {
+                console.error('Cancellation error:', error);
+                showToast('Error cancelling subscription. Please try again or contact support.', 'error');
+            });
+        }
+    }
+}
+
+// Billing modal (enhanced)
+function showBillingModal() {
+    // Check if Stripe Customer Portal is available
+    const hasStripeIntegration = true; // This would come from your backend
+    
+    if (hasStripeIntegration) {
+        showToast('Opening billing portal...', 'info');
+        
+        // Call Stripe Customer Portal API
+        fetch('/api/subscription/portal', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.portal_url) {
+                window.open(data.portal_url, '_blank');
+                showToast('Billing portal opened in new tab', 'success');
+            } else {
+                throw new Error(data.error || 'Failed to create billing portal session');
+            }
+        })
+        .catch(error => {
+            console.error('Billing portal error:', error);
+            showToast('Unable to open billing portal: ' + error.message, 'error');
+        });
+    } else {
+        // Fallback for when Stripe isn't configured
+        alert('Billing settings would open here. This can be integrated with Stripe Customer Portal.');
+    }
+}
+
+// Reactivate cancelled subscription
+function reactivateSubscription() {
+    const confirmation = confirm('Are you sure you want to reactivate your subscription? Your billing will resume immediately.');
+    
+    if (confirmation) {
+        showToast('Reactivating subscription...', 'info');
+        
+        fetch('/api/subscription/reactivate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showToast('Subscription reactivated successfully!', 'success');
+                
+                // Refresh the page to show updated information
+                setTimeout(() => {
+                    window.location.reload();
+                }, 2000);
+            } else {
+                showToast('Failed to reactivate subscription: ' + (data.error || 'Unknown error'), 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Reactivation error:', error);
+            showToast('Error reactivating subscription. Please try again or contact support.', 'error');
+        });
+    }
+}
+
+// Simple toast notification function
+function showToast(message, type = 'info') {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 1rem 1.5rem;
+        background: ${type === 'success' ? 'var(--success-green)' : type === 'error' ? 'var(--danger-red)' : 'var(--warning-orange)'};
+    color: white;
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-lg);
+        z-index: 10000;
+        font-weight: 500;
+        font-size: 0.875rem;
+        max-width: 300px;
+    `;
+    toast.textContent = message;
+    
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+// Interactive Features Functionality
+function toggleFeatureDetails(element) {
+    const isExpanded = element.classList.contains('expanded');
+    const detailsElement = element.querySelector('.feature-details');
+    
+    // Close all other expanded features
+    document.querySelectorAll('.feature-interactive-item.expanded').forEach(item => {
+        if (item !== element) {
+            item.classList.remove('expanded');
+            const details = item.querySelector('.feature-details');
+            if (details) {
+                details.classList.remove('show');
+            }
+        }
+    });
+    
+    // Toggle current feature
+    if (isExpanded) {
+        element.classList.remove('expanded');
+        if (detailsElement) {
+            detailsElement.classList.remove('show');
+        }
+    } else {
+        element.classList.add('expanded');
+        if (detailsElement) {
+            detailsElement.classList.add('show');
+        }
+    }
+}
+
+// Initialize plan management features
+document.addEventListener('DOMContentLoaded', function() {
+    // Set dynamic billing date
+    const nextBillingElement = document.getElementById('nextBillingDate');
+    if (nextBillingElement) {
+        // Calculate next billing date (30 days from now)
+        const nextBilling = new Date();
+        nextBilling.setDate(nextBilling.getDate() + 30);
+        
+        const options = { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        };
+        
+        nextBillingElement.textContent = nextBilling.toLocaleDateString('en-US', options);
+    }
+    
+    // Add click handler for upgrade hint
+    const upgradeHint = document.querySelector('.upgrade-hint');
+    if (upgradeHint) {
+        upgradeHint.addEventListener('click', function() {
+            window.location.href = '{{ url_for("pricing_page") }}';
+        });
+    }
+    
+    // Add keyboard accessibility for feature items
+    document.querySelectorAll('.feature-interactive-item').forEach(item => {
+        item.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleFeatureDetails(this);
+            }
+        });
+        
+        // Make items focusable
+        item.setAttribute('tabindex', '0');
+    });
+});
+</script>
+{% endblock %}

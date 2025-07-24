@@ -1,0 +1,1336 @@
+/* =================================================================
+   🏢 HANDMEHOMES - PROFESSIONAL RESULTS PAGE
+   Corporate-grade investment analysis interface
+   ================================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    line-height: 1.5;
+    color: #1f2937;
+    background: #f8fafc;
+}
+
+/* =================================================================
+   📊 MAIN RESULTS CONTAINER
+   ================================================================= */
+
+.results-container {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
+    background: #ffffff;
+    min-height: 100vh;
+}
+
+/* =================================================================
+   🏠 HEADER SECTION WITH KEY METRICS
+   ================================================================= */
+
+.results-header {
+    background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+    color: white;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.property-title h1 {
+    font-size: 2.25rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #ffffff;
+}
+
+.property-status {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.status-badge {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-active {
+    background: #10b981;
+    color: white;
+}
+
+.status-pending {
+    background: #f59e0b;
+    color: white;
+}
+
+.status-sold {
+    background: #ef4444;
+    color: white;
+}
+
+.status-unknown {
+    background: #6b7280;
+    color: white;
+}
+
+.days-on-market {
+    color: #cbd5e1;
+    font-size: 0.875rem;
+}
+
+.header-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    min-width: 0;
+}
+
+.metric-item {
+    text-align: right;
+}
+
+.metric-label {
+    font-size: 0.875rem;
+    color: #cbd5e1;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.metric-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.metric-value.primary {
+    color: #60a5fa;
+}
+
+.metric-value.positive {
+    color: #34d399;
+}
+
+.metric-value.negative {
+    color: #f87171;
+}
+
+.confidence-score {
+    display: block;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 400;
+    margin-top: 2px;
+}
+
+/* =================================================================
+   📐 MAIN CONTENT GRID
+   ================================================================= */
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 32px;
+    margin-bottom: 32px;
+}
+
+/* =================================================================
+   🏡 LEFT COLUMN - PROPERTY OVERVIEW
+   ================================================================= */
+
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.property-overview-section {
+    background: #ffffff;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.property-images {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+}
+
+.main-image {
+    width: 100%;
+    height: 100%;
+}
+
+.main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.image-count {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.property-overview-details {
+    padding: 24px;
+}
+
+.property-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.info-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.info-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.property-condition {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.condition-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.condition-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+}
+
+.condition-good {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.condition-average {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.condition-poor {
+    background: #fecaca;
+    color: #dc2626;
+}
+
+.condition-unknown {
+    background: #f3f4f6;
+    color: #6b7280;
+}
+
+.no-image-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f3f4f6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #9ca3af;
+    text-align: center;
+}
+
+.no-image-placeholder span {
+    margin-top: 8px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+/* =================================================================
+   📋 PROPERTY DETAILS SECTION
+   ================================================================= */
+
+.property-details-section,
+.tax-analysis-section {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+}
+
+.details-category h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.detail-value {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+/* =================================================================
+   💰 TAX ANALYSIS SECTION
+   ================================================================= */
+
+.tax-metrics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.tax-metric {
+    text-align: center;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.tax-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.tax-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.tax-year {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    margin-top: 4px;
+}
+
+/* =================================================================
+   📈 RIGHT COLUMN - ANALYSIS CARDS
+   ================================================================= */
+
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.value-analysis-card,
+.opportunity-card,
+.rent-estimate-card,
+.financial-summary-card {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 16px;
+}
+
+.value-change {
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.value-change.positive {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.value-change.negative {
+    background: #fecaca;
+    color: #dc2626;
+}
+
+.value-chart {
+    height: 200px;
+    margin-bottom: 20px;
+}
+
+.value-range {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.range-item {
+    text-align: center;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.range-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    display: block;
+    margin-bottom: 4px;
+}
+
+.range-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+/* =================================================================
+   🎯 OPPORTUNITY CARD
+   ================================================================= */
+
+.opportunity-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.opportunity-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.opportunity-item:last-child {
+    border-bottom: none;
+}
+
+.opportunity-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.opportunity-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.opportunity-value.positive {
+    color: #16a34a;
+}
+
+.opportunity-percent {
+    font-size: 0.75rem;
+    color: #16a34a;
+    margin-left: 8px;
+}
+
+.comparables-summary {
+    border-top: 1px solid #e5e7eb;
+    padding-top: 20px;
+}
+
+.comparables-summary h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 12px;
+}
+
+.comp-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.comp-stat {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+}
+
+.comp-label {
+    color: #6b7280;
+}
+
+.comp-value {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.view-comps-btn {
+    width: 100%;
+    padding: 8px 16px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.view-comps-btn:hover {
+    background: #2563eb;
+}
+
+/* =================================================================
+   🏠 RENT ESTIMATE CARD
+   ================================================================= */
+
+.rent-main {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.rent-amount {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: #16a34a;
+    margin-bottom: 8px;
+}
+
+.rent-range {
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.rent-comparables h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 20px;
+}
+
+.comparables-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.comparable-item {
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.comp-address {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.comp-details {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.comp-price {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #16a34a;
+}
+
+.comp-distance {
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+/* =================================================================
+   💰 FINANCIAL SUMMARY CARD
+   ================================================================= */
+
+.financial-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.financial-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.financial-item:last-child {
+    border-bottom: none;
+}
+
+.financial-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.financial-value {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.financial-value.positive {
+    color: #16a34a;
+}
+
+.financial-value.negative {
+    color: #dc2626;
+}
+
+/* =================================================================
+   📊 BOTTOM SECTION - ADVANCED ANALYSIS
+   ================================================================= */
+
+.bottom-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    margin-bottom: 32px;
+}
+
+.projections-section,
+.loan-analysis-section {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+/* =================================================================
+   📈 PROJECTIONS TABLE
+   ================================================================= */
+
+.projections-table {
+    overflow-x: auto;
+}
+
+.projections-data {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.projections-data thead {
+    background: #f8fafc;
+}
+
+.projections-data th {
+    padding: 16px 12px;
+    text-align: left;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.projections-data td {
+    padding: 16px 12px;
+    font-size: 0.875rem;
+    color: #1f2937;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.projections-data tbody tr:hover {
+    background: #f8fafc;
+}
+
+.projections-data tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.no-data {
+    text-align: center;
+    color: #6b7280;
+    font-style: italic;
+    padding: 40px;
+}
+
+/* =================================================================
+   🏦 LOAN ANALYSIS SECTION
+   ================================================================= */
+
+.loan-options {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.loan-option {
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.loan-option h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.loan-details {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.loan-metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.875rem;
+}
+
+.loan-metric span:first-child {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.loan-metric span:last-child {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.qualified {
+    color: #16a34a !important;
+}
+
+.not-qualified {
+    color: #dc2626 !important;
+}
+
+/* =================================================================
+   💾 SAVE PROPERTY SECTION
+   ================================================================= */
+
+.save-property-section {
+    text-align: center;
+}
+
+.save-property-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.save-property-btn:hover {
+    background: #2563eb;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+/* =================================================================
+   📱 RESPONSIVE DESIGN
+   ================================================================= */
+
+@media (max-width: 1200px) {
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .right-column {
+        grid-row: 1;
+    }
+    
+    .bottom-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .results-container {
+        padding: 16px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .header-metrics {
+        grid-template-columns: repeat(2, 1fr);
+        width: 100%;
+    }
+    
+    .property-info-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .value-range {
+        grid-template-columns: 1fr;
+    }
+    
+    .comp-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .property-title h1 {
+        font-size: 1.75rem;
+    }
+    
+    .metric-value {
+        font-size: 1.5rem;
+    }
+    
+    .rent-amount {
+        font-size: 2rem;
+    }
+    
+    .header-metrics {
+        grid-template-columns: 1fr;
+    }
+    
+    .property-info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =================================================================
+   🎨 UTILITY CLASSES
+   ================================================================= */
+
+.text-positive {
+    color: #16a34a !important;
+}
+
+.text-negative {
+    color: #dc2626 !important;
+}
+
+.text-neutral {
+    color: #6b7280 !important;
+}
+
+.bg-positive {
+    background-color: #dcfce7 !important;
+}
+
+.bg-negative {
+    background-color: #fecaca !important;
+}
+
+.bg-neutral {
+    background-color: #f3f4f6 !important;
+}
+
+.font-bold {
+    font-weight: 700 !important;
+}
+
+.text-center {
+    text-align: center !important;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.loading {
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+/* =================================================================
+   🌟 ANIMATIONS
+   ================================================================= */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.results-container > * {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+.results-container > *:nth-child(1) {
+    animation-delay: 0.1s;
+}
+
+.results-container > *:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.results-container > *:nth-child(3) {
+    animation-delay: 0.3s;
+}
+
+/* =================================================================
+   🤖 MARKET ANALYSIS SECTION
+   ================================================================= */
+
+.market-analysis-section {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.analysis-overview {
+    margin-bottom: 32px;
+}
+
+.overall-summary {
+    background: #f8fafc;
+    padding: 24px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.overall-summary h4 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 16px;
+}
+
+.overall-summary p {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: #4b5563;
+    margin-bottom: 16px;
+}
+
+.confidence-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.confidence-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.confidence-value {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #3b82f6;
+}
+
+.rating-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.rating-card {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.rating-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.rating-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.rating-header h5 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.grade-badge {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: white;
+}
+
+.grade-a-plus, .grade-a, .grade-a-minus {
+    background: #10b981;
+}
+
+.grade-b-plus, .grade-b, .grade-b-minus {
+    background: #3b82f6;
+}
+
+.grade-c-plus, .grade-c, .grade-c-minus {
+    background: #f59e0b;
+}
+
+.grade-d-plus, .grade-d, .grade-d-minus {
+    background: #ef4444;
+}
+
+.grade-f {
+    background: #dc2626;
+}
+
+.rating-score {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+    margin-bottom: 12px;
+}
+
+.rating-justification {
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #6b7280;
+}
+
+.insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.insight-section h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+}
+
+.insight-list {
+    list-style: none;
+    padding: 0;
+}
+
+.insight-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.insight-list li:last-child {
+    border-bottom: none;
+}
+
+.insight-list.strengths li {
+    color: #059669;
+}
+
+.insight-list.concerns li {
+    color: #dc2626;
+}
+
+.insight-list.recommendations li {
+    color: #4b5563;
+}
+
+.insight-list li:before {
+    content: "•";
+    color: #9ca3af;
+    margin-right: 8px;
+}
+
+/* =================================================================
+   📊 BREAK EVEN ANALYSIS
+   ================================================================= */
+
+.break-even-section,
+.mortgage-analysis-section {
+    background: #ffffff;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 24px;
+}
+
+.break-even-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: center;
+}
+
+.break-even-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.break-even-metric {
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.break-even-chart {
+    height: 200px;
+}
+
+/* =================================================================
+   🏦 MORTGAGE ANALYSIS
+   ================================================================= */
+
+.mortgage-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+}
+
+.mortgage-summary h4,
+.return-analysis h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.loan-breakdown,
+.return-metrics {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.loan-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 0.875rem;
+}
+
+.loan-item:last-child {
+    border-bottom: none;
+}
+
+.loan-item span:first-child {
+    color: #6b7280;
+    font-weight: 500;
+}
+
+.loan-item span:last-child {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.return-metric {
+    text-align: center;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.return-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.return-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+/* =================================================================
+   🔧 PERFORMANCE OPTIMIZATIONS
+   ================================================================= */
+
+.value-chart,
+.property-images,
+.break-even-chart {
+    will-change: transform;
+}
+
+.save-property-btn,
+.view-comps-btn {
+    will-change: transform, box-shadow;
+}
+
+/* =================================================================
+   🎯 FOCUS STYLES FOR ACCESSIBILITY
+   ================================================================= */
+
+.save-property-btn:focus,
+.view-comps-btn:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* =================================================================
+   📢 NOTIFICATION STYLES
+   ================================================================= */
+
+.save-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #10b981;
+    color: white;
+    padding: 16px 24px;
+    border-radius: 12px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    z-index: 1000;
+    font-weight: 600;
+    animation: slideInRight 0.3s ease-out forwards;
+}
+
+.save-notification.error {
+    background: #ef4444;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+/* =================================================================
+   📊 CHART CONTAINER STYLES
+   ================================================================= */
+
+.value-chart canvas {
+    max-width: 100%;
+    height: auto;
+} 
