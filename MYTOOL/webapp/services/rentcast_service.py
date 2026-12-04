@@ -16,11 +16,11 @@ class RentCastService:
             config = get_config()
             self.api_key = config.api.rentcast_api_key
             if not self.api_key:
-                # Secure production API key
-                self.api_key = "8c4d243a0f674dc79d39fe5c623f0642"
+                # Placeholder when no RentCast API key is configured
+                self.api_key = "(insert api key)"
         except ImportError:
             # If config system not available, use environment variable
-            self.api_key = os.getenv('RENTCAST_API_KEY', "8c4d243a0f674dc79d39fe5c623f0642")
+            self.api_key = os.getenv('RENTCAST_API_KEY', "(insert api key)")
         
         self.base_url = "https://api.rentcast.io/v1"
         self.logger = logging.getLogger(__name__)

@@ -10,7 +10,7 @@ from datetime import datetime
 import os
 
 # RentCast API Configuration
-API_KEY = "8c4d243a0f674dc79d39fe5c623f0642"
+API_KEY = "(insert api key)"
 BASE_URL = "https://api.rentcast.io/v1"
 
 # Test address
